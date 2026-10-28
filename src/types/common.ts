@@ -2,7 +2,6 @@ export interface AppStoreConnectConfig {
   keyId: string;
   issuerId: string;
   privateKeyPath: string;
-  vendorNumber?: string; // Optional vendor number for sales and finance reports
 }
 
 export interface BaseApiResponse<T> {

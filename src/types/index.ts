@@ -16,9 +16,6 @@ export * from './devices.js';
 // User types
 export * from './users.js';
 
-// Analytics types
-export * from './analytics.js';
-
 // Screenshot types
 export * from './screenshots.js';
 
@@ -30,3 +27,4 @@ export * from './assets.js';
 export * from './inAppPurchases.js';
 // Listing types (age rating, categories, review detail, pricing, availability)
 export * from './listing.js';
+export * from './subscriptions.js';

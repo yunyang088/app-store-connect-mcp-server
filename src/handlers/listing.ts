@@ -213,6 +213,114 @@ export class ListingHandlers {
     return { success: true, appStoreVersionId, buildId };
   }
 
+  // ---- 构建版本与提交审核 ----
+
+  async listBuilds(args: {
+    appId: string;
+    buildNumber?: string;
+    versionString?: string;
+    processingState?: string;
+    limit?: number;
+  }): Promise<{ count: number; builds: Record<string, unknown>[] }> {
+    const { appId, buildNumber, versionString, processingState, limit = 10 } = args;
+    validateRequired(args, ['appId']);
+
+    const params: Record<string, any> = {
+      'filter[app]': appId,
+      sort: '-uploadedDate',
+      limit: Math.min(Math.max(limit, 1), 200),
+      'fields[builds]': 'version,uploadedDate,processingState,usesNonExemptEncryption,expired,minOsVersion,preReleaseVersion',
+      include: 'preReleaseVersion',
+      'fields[preReleaseVersions]': 'version,platform'
+    };
+    if (buildNumber) params['filter[version]'] = buildNumber;
+    if (versionString) params['filter[preReleaseVersion.version]'] = versionString;
+    if (processingState) params['filter[processingState]'] = processingState;
+
+    const res = await this.client.get<JsonApiListResponse & { included?: any[] }>('/builds', params);
+    const versions = new Map((res.included ?? []).map((v: any) => [v.id, v.attributes?.version]));
+    const builds = res.data.map((b) => ({
+      id: b.id,
+      buildNumber: b.attributes?.version,
+      versionString: versions.get(b.relationships?.preReleaseVersion?.data?.id),
+      processingState: b.attributes?.processingState,
+      uploadedDate: b.attributes?.uploadedDate,
+      usesNonExemptEncryption: b.attributes?.usesNonExemptEncryption,
+      expired: b.attributes?.expired,
+      minOsVersion: b.attributes?.minOsVersion
+    }));
+    return { count: builds.length, builds };
+  }
+
+  async updateBuild(args: { buildId: string; usesNonExemptEncryption?: boolean; expired?: boolean }): Promise<JsonApiSingleResponse> {
+    const { buildId } = args;
+    validateRequired(args, ['buildId']);
+    const attributes = Object.fromEntries(
+      (['usesNonExemptEncryption', 'expired'] as const).filter((k) => args[k] !== undefined).map((k) => [k, args[k]])
+    );
+    if (!Object.keys(attributes).length) {
+      throw new Error('At least one of usesNonExemptEncryption or expired is required');
+    }
+    return this.client.patch<JsonApiSingleResponse>(`/builds/${buildId}`, {
+      data: { type: 'builds', id: buildId, attributes }
+    });
+  }
+
+  // 提交审核走 reviewSubmissions:复用该 App 尚未提交的审核单(READY_FOR_REVIEW),否则新建;
+  // 把版本加入审核单(已在其中则跳过),再标记 submitted 正式提交
+  async submitAppStoreVersionForReview(args: {
+    appId: string;
+    appStoreVersionId: string;
+    platform?: 'IOS' | 'MAC_OS' | 'TV_OS' | 'VISION_OS';
+  }): Promise<{ reviewSubmissionId: string; state?: unknown; submittedDate?: unknown; appStoreVersionId: string }> {
+    const { appId, appStoreVersionId, platform = 'IOS' } = args;
+    validateRequired(args, ['appId', 'appStoreVersionId']);
+
+    const open = await this.client.get<JsonApiListResponse>('/reviewSubmissions', {
+      'filter[app]': appId,
+      'filter[platform]': platform,
+      'filter[state]': 'READY_FOR_REVIEW'
+    });
+    let reviewSubmissionId = open.data[0]?.id;
+    if (!reviewSubmissionId) {
+      const created = await this.client.post<JsonApiSingleResponse>('/reviewSubmissions', {
+        data: {
+          type: 'reviewSubmissions',
+          attributes: { platform },
+          relationships: { app: { data: { type: 'apps', id: appId } } }
+        }
+      });
+      reviewSubmissionId = created.data.id;
+    }
+
+    const items = await this.client.get<JsonApiListResponse>(`/reviewSubmissions/${reviewSubmissionId}/items`, {
+      include: 'appStoreVersion',
+      limit: 200
+    });
+    const alreadyAdded = items.data.some((item) => item.relationships?.appStoreVersion?.data?.id === appStoreVersionId);
+    if (!alreadyAdded) {
+      await this.client.post('/reviewSubmissionItems', {
+        data: {
+          type: 'reviewSubmissionItems',
+          relationships: {
+            reviewSubmission: { data: { type: 'reviewSubmissions', id: reviewSubmissionId } },
+            appStoreVersion: { data: { type: 'appStoreVersions', id: appStoreVersionId } }
+          }
+        }
+      });
+    }
+
+    const submitted = await this.client.patch<JsonApiSingleResponse>(`/reviewSubmissions/${reviewSubmissionId}`, {
+      data: { type: 'reviewSubmissions', id: reviewSubmissionId, attributes: { submitted: true } }
+    });
+    return {
+      reviewSubmissionId,
+      state: submitted.data.attributes?.state,
+      submittedDate: submitted.data.attributes?.submittedDate,
+      appStoreVersionId
+    };
+  }
+
   // ---- App 价格 ----
 
   async listAppPricePoints(args: {

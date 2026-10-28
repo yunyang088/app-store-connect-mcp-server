@@ -1,6 +1,6 @@
 # App Store Connect MCP Server
 
-A [Model Context Protocol](https://modelcontextprotocol.io) server for the [App Store Connect API](https://developer.apple.com/documentation/appstoreconnectapi). It lets AI assistants manage apps, versions, localizations, screenshots, creative assets, in-app purchases, pricing and availability, App Review details, TestFlight, bundle IDs, devices, users, and analytics reports.
+A [Model Context Protocol](https://modelcontextprotocol.io) server for the [App Store Connect API](https://developer.apple.com/documentation/appstoreconnectapi). It lets AI assistants manage apps, versions, localizations, screenshots, creative assets, in-app purchases, auto-renewable subscriptions, pricing and availability, App Review details, TestFlight, bundle IDs, devices, and users.
 
 [![npm](https://img.shields.io/npm/v/@yunyang088/app-store-connect-mcp-server)](https://www.npmjs.com/package/@yunyang088/app-store-connect-mcp-server)
 
@@ -21,8 +21,7 @@ Add the server to your MCP client config (e.g. `claude_desktop_config.json`):
       "env": {
         "APP_STORE_CONNECT_KEY_ID": "YOUR_KEY_ID",
         "APP_STORE_CONNECT_ISSUER_ID": "YOUR_ISSUER_ID",
-        "APP_STORE_CONNECT_P8_PATH": "/path/to/AuthKey_XXXXXXXXXX.p8",
-        "APP_STORE_CONNECT_VENDOR_NUMBER": "OPTIONAL"
+        "APP_STORE_CONNECT_P8_PATH": "/path/to/AuthKey_XXXXXXXXXX.p8"
       }
     }
   }
@@ -39,7 +38,6 @@ claude mcp add app-store-connect \
   -- npx -y @yunyang088/app-store-connect-mcp-server
 ```
 
-`APP_STORE_CONNECT_VENDOR_NUMBER` is optional. When set, the sales and finance report tools are enabled.
 
 ## Tools
 
@@ -47,6 +45,7 @@ claude mcp add app-store-connect \
 | --- | --- |
 | Apps | `list_apps`, `get_app_info` |
 | Versions | `create_app_store_version`, `list_app_store_versions`, `update_app_store_version`, `set_app_store_version_build` |
+| Builds & review submission | `list_builds`, `update_build`, `submit_app_store_version_for_review` |
 | Version localizations | `list_app_store_version_localizations`, `get_app_store_version_localization`, `create_app_store_version_localization`, `update_app_store_version_localization` |
 | App info localizations (name / subtitle) | `list_app_info_localizations`, `create_app_info_localization`, `update_app_info_localization` |
 | Screenshots | `list_app_screenshot_sets`, `create_app_screenshot_set`, `list_app_screenshots`, `upload_app_screenshot`, `delete_app_screenshot` |
@@ -54,14 +53,21 @@ claude mcp add app-store-connect \
 | In-app purchases | `list_in_app_purchases`, `get_in_app_purchase`, `create_in_app_purchase`, `update_in_app_purchase`, `delete_in_app_purchase`, `list_in_app_purchase_versions`, `create_in_app_purchase_version` |
 | In-app purchase localizations | `list_in_app_purchase_localizations`, `create_in_app_purchase_localization`, `update_in_app_purchase_localization`, `delete_in_app_purchase_localization` |
 | In-app purchase price, availability & review | `list_in_app_purchase_price_points`, `set_in_app_purchase_price`, `get_in_app_purchase_price_schedule`, `get_in_app_purchase_availability`, `set_in_app_purchase_availability`, `upload_in_app_purchase_review_screenshot` |
+| Subscription groups | `list_subscription_groups`, `get_subscription_group`, `create_subscription_group`, `update_subscription_group`, `delete_subscription_group`, `list_subscription_group_versions`, `create_subscription_group_version` |
+| Subscription group localizations | `list_subscription_group_localizations`, `create_subscription_group_localization`, `update_subscription_group_localization`, `delete_subscription_group_localization` |
+| Auto-renewable subscriptions | `list_subscriptions`, `get_subscription`, `create_subscription`, `update_subscription`, `delete_subscription`, `list_subscription_versions`, `create_subscription_version` |
+| Subscription localizations | `list_subscription_localizations`, `create_subscription_localization`, `update_subscription_localization`, `delete_subscription_localization` |
+| Subscription prices & availability | `list_subscription_price_points`, `list_subscription_price_equalizations`, `list_subscription_prices`, `set_subscription_price`, `delete_subscription_price`, `get_subscription_availability`, `set_subscription_availability` |
+| Introductory offers & free trials | `list_subscription_introductory_offers`, `create_subscription_introductory_offer`, `update_subscription_introductory_offer`, `delete_subscription_introductory_offer` |
+| Promotional offers | `list_subscription_promotional_offers`, `get_subscription_promotional_offer`, `list_subscription_promotional_offer_prices`, `create_subscription_promotional_offer`, `update_subscription_promotional_offer`, `delete_subscription_promotional_offer` |
+| Subscription review | `get_subscription_review_screenshot`, `upload_subscription_review_screenshot`, `delete_subscription_review_screenshot`, `submit_subscription_for_review`, `submit_subscription_group_for_review` |
+| Subscription billing grace period | `get_subscription_grace_period`, `update_subscription_grace_period` |
 | App Review information | `get_app_store_review_detail`, `create_app_store_review_detail`, `update_app_store_review_detail` |
 | Age rating & categories | `get_age_rating_declaration`, `update_age_rating_declaration`, `list_app_categories`, `get_app_info_categories`, `update_app_info_categories` |
 | App price & availability | `list_territories`, `list_app_price_points`, `get_app_price_schedule`, `set_app_price_schedule`, `get_app_availability`, `set_app_availability`, `update_territory_availability` |
 | TestFlight | `list_beta_groups`, `list_group_testers`, `add_tester_to_group`, `remove_tester_from_group`, `list_beta_feedback_screenshots`, `get_beta_feedback_screenshot` |
 | Bundle IDs | `list_bundle_ids`, `get_bundle_id_info`, `create_bundle_id`, `enable_bundle_capability`, `disable_bundle_capability` |
 | Devices & users | `list_devices`, `list_users` |
-| Analytics | `create_analytics_report_request`, `list_analytics_report_requests`, `list_analytics_reports`, `list_analytics_report_instances`, `list_analytics_report_segments`, `download_analytics_report_segment` |
-| Sales & finance (vendor number required) | `download_sales_report`, `download_finance_report` |
 | Xcode | `list_schemes` |
 
 Notes:
@@ -80,7 +86,12 @@ Notes:
 - `set_app_availability` creates the app's availability once (`POST /v2/appAvailabilities`, every territory listed with `available` true/false). After it exists, use `update_territory_availability` with IDs from `get_app_availability`.
 - `set_app_price_schedule` with `free: true` looks up the 0.00 price point in the base territory (default `USA`).
 - Age rating and category tools resolve the app's editable app info when given `appId`.
-- Analytics flow: request → reports → instances → segments → download. Only one `ONGOING` request is allowed per app.
+- Auto-renewable subscription tools follow Apple's API 4.5.1 specification. Create a group and product, resolve their draft metadata versions, add localizations through v2, then configure prices, availability, offers, and a review screenshot. See the [subscription workflow](skills/app-store-connect-operations/references/subscriptions.md) for examples and state checks.
+  - `subscriptionPeriod: ONE_MONTH` is a monthly subscription. Payment `planType: MONTHLY` means monthly installments under a 12-month commitment; use `UPFRONT` for payment in full. These are separate concepts.
+  - Prices apply per territory. Read Apple's price point equalizations to price other territories; no tool silently applies a worldwide price change.
+  - Availability replaces the territory set for one payment plan. It preserves the other plan types and rejects unknown territory IDs.
+  - Introductory and promotional offers are supported. Offer redemption codes, win-back offers, and promotional signature generation are not included.
+  - The first subscription can require submission together with an app version on Apple's website. A successful submission is not approval.
 
 ## Development
 
@@ -90,6 +101,7 @@ cd app-store-connect-mcp-server
 npm install
 npm run build   # compile TypeScript to dist/
 npm start       # run the server on stdio
+npm test        # build, check Apple request contracts, and test stdio discovery
 ```
 
 ## License

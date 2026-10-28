@@ -1,0 +1,5588 @@
+{
+  "source": "https://developer.apple.com/sample-code/app-store-connect/app-store-connect-openapi-specification.zip",
+  "version": "4.5.1",
+  "paths": {
+    "/v1/subscriptionAppStoreReviewScreenshots": {
+      "post": {
+        "parameters": [],
+        "body": {
+          "$ref": "#/components/schemas/SubscriptionAppStoreReviewScreenshotCreateRequest"
+        }
+      }
+    },
+    "/v1/subscriptionAppStoreReviewScreenshots/{id}": {
+      "get": {
+        "parameters": [
+          {
+            "name": "include",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "subscription"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "patch": {
+        "parameters": [],
+        "body": {
+          "$ref": "#/components/schemas/SubscriptionAppStoreReviewScreenshotUpdateRequest"
+        }
+      },
+      "delete": {
+        "parameters": []
+      }
+    },
+    "/v1/subscriptionAvailabilities": {
+      "post": {
+        "parameters": [],
+        "body": {
+          "$ref": "#/components/schemas/SubscriptionAvailabilityCreateRequest"
+        }
+      }
+    },
+    "/v1/subscriptionAvailabilities/{id}": {
+      "get": {
+        "parameters": [
+          {
+            "name": "include",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "availableTerritories"
+                ]
+              }
+            }
+          },
+          {
+            "name": "limit[availableTerritories]",
+            "schema": {
+              "type": "integer",
+              "maximum": 50
+            }
+          }
+        ]
+      }
+    },
+    "/v1/subscriptionGracePeriods/{id}": {
+      "get": {
+        "parameters": []
+      },
+      "patch": {
+        "parameters": [],
+        "body": {
+          "$ref": "#/components/schemas/SubscriptionGracePeriodUpdateRequest"
+        }
+      }
+    },
+    "/v2/subscriptionGroupLocalizations": {
+      "post": {
+        "parameters": [],
+        "body": {
+          "$ref": "#/components/schemas/SubscriptionGroupLocalizationV2CreateRequest"
+        }
+      }
+    },
+    "/v2/subscriptionGroupLocalizations/{id}": {
+      "get": {
+        "parameters": [
+          {
+            "name": "include",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "version"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "patch": {
+        "parameters": [],
+        "body": {
+          "$ref": "#/components/schemas/SubscriptionGroupLocalizationV2UpdateRequest"
+        }
+      },
+      "delete": {
+        "parameters": []
+      }
+    },
+    "/v1/subscriptionGroupLocalizations": {
+      "post": {
+        "parameters": [],
+        "body": {
+          "$ref": "#/components/schemas/SubscriptionGroupLocalizationCreateRequest"
+        }
+      }
+    },
+    "/v1/subscriptionGroupLocalizations/{id}": {
+      "get": {
+        "parameters": [
+          {
+            "name": "include",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "subscriptionGroup"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "patch": {
+        "parameters": [],
+        "body": {
+          "$ref": "#/components/schemas/SubscriptionGroupLocalizationUpdateRequest"
+        }
+      },
+      "delete": {
+        "parameters": []
+      }
+    },
+    "/v1/subscriptionGroupSubmissions": {
+      "post": {
+        "parameters": [],
+        "body": {
+          "$ref": "#/components/schemas/SubscriptionGroupSubmissionCreateRequest"
+        }
+      }
+    },
+    "/v1/subscriptionGroupVersions": {
+      "post": {
+        "parameters": [],
+        "body": {
+          "$ref": "#/components/schemas/SubscriptionGroupVersionCreateRequest"
+        }
+      }
+    },
+    "/v1/subscriptionGroupVersions/{id}": {
+      "get": {
+        "parameters": [
+          {
+            "name": "include",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "subscriptionGroup",
+                  "localizations"
+                ]
+              }
+            }
+          },
+          {
+            "name": "limit[localizations]",
+            "schema": {
+              "type": "integer",
+              "maximum": 50
+            }
+          }
+        ]
+      }
+    },
+    "/v1/subscriptionGroups": {
+      "post": {
+        "parameters": [],
+        "body": {
+          "$ref": "#/components/schemas/SubscriptionGroupCreateRequest"
+        }
+      }
+    },
+    "/v1/subscriptionGroups/{id}": {
+      "get": {
+        "parameters": [
+          {
+            "name": "include",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "subscriptions",
+                  "subscriptionGroupLocalizations",
+                  "versions"
+                ]
+              }
+            }
+          },
+          {
+            "name": "limit[subscriptionGroupLocalizations]",
+            "schema": {
+              "type": "integer",
+              "maximum": 50
+            }
+          },
+          {
+            "name": "limit[subscriptions]",
+            "schema": {
+              "type": "integer",
+              "maximum": 50
+            }
+          },
+          {
+            "name": "limit[versions]",
+            "schema": {
+              "type": "integer",
+              "maximum": 50
+            }
+          }
+        ]
+      },
+      "patch": {
+        "parameters": [],
+        "body": {
+          "$ref": "#/components/schemas/SubscriptionGroupUpdateRequest"
+        }
+      },
+      "delete": {
+        "parameters": []
+      }
+    },
+    "/v1/subscriptionImages": {
+      "post": {
+        "parameters": [],
+        "body": {
+          "$ref": "#/components/schemas/SubscriptionImageCreateRequest"
+        }
+      }
+    },
+    "/v1/subscriptionImages/{id}": {
+      "get": {
+        "parameters": [
+          {
+            "name": "include",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "subscription"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "patch": {
+        "parameters": [],
+        "body": {
+          "$ref": "#/components/schemas/SubscriptionImageUpdateRequest"
+        }
+      },
+      "delete": {
+        "parameters": []
+      }
+    },
+    "/v2/subscriptionImages": {
+      "post": {
+        "parameters": [],
+        "body": {
+          "$ref": "#/components/schemas/SubscriptionImageV2CreateRequest"
+        }
+      }
+    },
+    "/v2/subscriptionImages/{id}": {
+      "get": {
+        "parameters": []
+      },
+      "patch": {
+        "parameters": [],
+        "body": {
+          "$ref": "#/components/schemas/SubscriptionImageV2UpdateRequest"
+        }
+      },
+      "delete": {
+        "parameters": []
+      }
+    },
+    "/v1/subscriptionIntroductoryOffers": {
+      "post": {
+        "parameters": [],
+        "body": {
+          "$ref": "#/components/schemas/SubscriptionIntroductoryOfferCreateRequest"
+        }
+      }
+    },
+    "/v1/subscriptionIntroductoryOffers/{id}": {
+      "patch": {
+        "parameters": [],
+        "body": {
+          "$ref": "#/components/schemas/SubscriptionIntroductoryOfferUpdateRequest"
+        }
+      },
+      "delete": {
+        "parameters": []
+      }
+    },
+    "/v2/subscriptionLocalizations": {
+      "post": {
+        "parameters": [],
+        "body": {
+          "$ref": "#/components/schemas/SubscriptionLocalizationV2CreateRequest"
+        }
+      }
+    },
+    "/v2/subscriptionLocalizations/{id}": {
+      "get": {
+        "parameters": [
+          {
+            "name": "include",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "version"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "patch": {
+        "parameters": [],
+        "body": {
+          "$ref": "#/components/schemas/SubscriptionLocalizationV2UpdateRequest"
+        }
+      },
+      "delete": {
+        "parameters": []
+      }
+    },
+    "/v1/subscriptionLocalizations": {
+      "post": {
+        "parameters": [],
+        "body": {
+          "$ref": "#/components/schemas/SubscriptionLocalizationCreateRequest"
+        }
+      }
+    },
+    "/v1/subscriptionLocalizations/{id}": {
+      "get": {
+        "parameters": [
+          {
+            "name": "include",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "subscription"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "patch": {
+        "parameters": [],
+        "body": {
+          "$ref": "#/components/schemas/SubscriptionLocalizationUpdateRequest"
+        }
+      },
+      "delete": {
+        "parameters": []
+      }
+    },
+    "/v1/subscriptionOfferCodeCustomCodes": {
+      "post": {
+        "parameters": [],
+        "body": {
+          "$ref": "#/components/schemas/SubscriptionOfferCodeCustomCodeCreateRequest"
+        }
+      }
+    },
+    "/v1/subscriptionOfferCodeCustomCodes/{id}": {
+      "get": {
+        "parameters": [
+          {
+            "name": "include",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "offerCode"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "patch": {
+        "parameters": [],
+        "body": {
+          "$ref": "#/components/schemas/SubscriptionOfferCodeCustomCodeUpdateRequest"
+        }
+      }
+    },
+    "/v1/subscriptionOfferCodeOneTimeUseCodes": {
+      "post": {
+        "parameters": [],
+        "body": {
+          "$ref": "#/components/schemas/SubscriptionOfferCodeOneTimeUseCodeCreateRequest"
+        }
+      }
+    },
+    "/v1/subscriptionOfferCodeOneTimeUseCodes/{id}": {
+      "get": {
+        "parameters": [
+          {
+            "name": "include",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "offerCode"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "patch": {
+        "parameters": [],
+        "body": {
+          "$ref": "#/components/schemas/SubscriptionOfferCodeOneTimeUseCodeUpdateRequest"
+        }
+      }
+    },
+    "/v1/subscriptionOfferCodes": {
+      "post": {
+        "parameters": [],
+        "body": {
+          "$ref": "#/components/schemas/SubscriptionOfferCodeCreateRequest"
+        }
+      }
+    },
+    "/v1/subscriptionOfferCodes/{id}": {
+      "get": {
+        "parameters": [
+          {
+            "name": "include",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "subscription",
+                  "oneTimeUseCodes",
+                  "customCodes",
+                  "prices"
+                ]
+              }
+            }
+          },
+          {
+            "name": "limit[customCodes]",
+            "schema": {
+              "type": "integer",
+              "maximum": 50
+            }
+          },
+          {
+            "name": "limit[oneTimeUseCodes]",
+            "schema": {
+              "type": "integer",
+              "maximum": 50
+            }
+          },
+          {
+            "name": "limit[prices]",
+            "schema": {
+              "type": "integer",
+              "maximum": 50
+            }
+          }
+        ]
+      },
+      "patch": {
+        "parameters": [],
+        "body": {
+          "$ref": "#/components/schemas/SubscriptionOfferCodeUpdateRequest"
+        }
+      }
+    },
+    "/v1/subscriptionPlanAvailabilities": {
+      "post": {
+        "parameters": [],
+        "body": {
+          "$ref": "#/components/schemas/SubscriptionPlanAvailabilityCreateRequest"
+        }
+      }
+    },
+    "/v1/subscriptionPlanAvailabilities/{id}": {
+      "get": {
+        "parameters": [
+          {
+            "name": "include",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "availableTerritories"
+                ]
+              }
+            }
+          },
+          {
+            "name": "limit[availableTerritories]",
+            "schema": {
+              "type": "integer",
+              "maximum": 50
+            }
+          }
+        ]
+      },
+      "patch": {
+        "parameters": [],
+        "body": {
+          "$ref": "#/components/schemas/SubscriptionPlanAvailabilityUpdateRequest"
+        }
+      }
+    },
+    "/v1/subscriptionPricePoints/{id}": {
+      "get": {
+        "parameters": [
+          {
+            "name": "include",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "territory"
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    "/v1/subscriptionPrices": {
+      "post": {
+        "parameters": [],
+        "body": {
+          "$ref": "#/components/schemas/SubscriptionPriceCreateRequest"
+        }
+      }
+    },
+    "/v1/subscriptionPrices/{id}": {
+      "delete": {
+        "parameters": []
+      }
+    },
+    "/v1/subscriptionPromotionalOffers": {
+      "post": {
+        "parameters": [],
+        "body": {
+          "$ref": "#/components/schemas/SubscriptionPromotionalOfferCreateRequest"
+        }
+      }
+    },
+    "/v1/subscriptionPromotionalOffers/{id}": {
+      "get": {
+        "parameters": [
+          {
+            "name": "include",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "subscription",
+                  "prices"
+                ]
+              }
+            }
+          },
+          {
+            "name": "limit[prices]",
+            "schema": {
+              "type": "integer",
+              "maximum": 50
+            }
+          }
+        ]
+      },
+      "patch": {
+        "parameters": [],
+        "body": {
+          "$ref": "#/components/schemas/SubscriptionPromotionalOfferUpdateRequest"
+        }
+      },
+      "delete": {
+        "parameters": []
+      }
+    },
+    "/v1/subscriptionSubmissions": {
+      "post": {
+        "parameters": [],
+        "body": {
+          "$ref": "#/components/schemas/SubscriptionSubmissionCreateRequest"
+        }
+      }
+    },
+    "/v1/subscriptionVersions": {
+      "post": {
+        "parameters": [],
+        "body": {
+          "$ref": "#/components/schemas/SubscriptionVersionCreateRequest"
+        }
+      }
+    },
+    "/v1/subscriptionVersions/{id}": {
+      "get": {
+        "parameters": [
+          {
+            "name": "include",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "subscription",
+                  "image",
+                  "images",
+                  "localizations"
+                ]
+              }
+            }
+          },
+          {
+            "name": "limit[images]",
+            "schema": {
+              "type": "integer",
+              "maximum": 50
+            }
+          },
+          {
+            "name": "limit[localizations]",
+            "schema": {
+              "type": "integer",
+              "maximum": 50
+            }
+          }
+        ]
+      }
+    },
+    "/v1/subscriptions": {
+      "post": {
+        "parameters": [],
+        "body": {
+          "$ref": "#/components/schemas/SubscriptionCreateRequest"
+        }
+      }
+    },
+    "/v1/subscriptions/{id}": {
+      "get": {
+        "parameters": [
+          {
+            "name": "include",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "subscriptionLocalizations",
+                  "appStoreReviewScreenshot",
+                  "group",
+                  "introductoryOffers",
+                  "promotionalOffers",
+                  "offerCodes",
+                  "prices",
+                  "promotedPurchase",
+                  "subscriptionAvailability",
+                  "winBackOffers",
+                  "images",
+                  "planAvailabilities",
+                  "versions"
+                ]
+              }
+            }
+          },
+          {
+            "name": "limit[images]",
+            "schema": {
+              "type": "integer",
+              "maximum": 50
+            }
+          },
+          {
+            "name": "limit[introductoryOffers]",
+            "schema": {
+              "type": "integer",
+              "maximum": 50
+            }
+          },
+          {
+            "name": "limit[offerCodes]",
+            "schema": {
+              "type": "integer",
+              "maximum": 50
+            }
+          },
+          {
+            "name": "limit[planAvailabilities]",
+            "schema": {
+              "type": "integer",
+              "maximum": 50
+            }
+          },
+          {
+            "name": "limit[prices]",
+            "schema": {
+              "type": "integer",
+              "maximum": 50
+            }
+          },
+          {
+            "name": "limit[promotionalOffers]",
+            "schema": {
+              "type": "integer",
+              "maximum": 50
+            }
+          },
+          {
+            "name": "limit[subscriptionLocalizations]",
+            "schema": {
+              "type": "integer",
+              "maximum": 50
+            }
+          },
+          {
+            "name": "limit[versions]",
+            "schema": {
+              "type": "integer",
+              "maximum": 50
+            }
+          },
+          {
+            "name": "limit[winBackOffers]",
+            "schema": {
+              "type": "integer",
+              "maximum": 50
+            }
+          }
+        ]
+      },
+      "patch": {
+        "parameters": [],
+        "body": {
+          "$ref": "#/components/schemas/SubscriptionUpdateRequest"
+        }
+      },
+      "delete": {
+        "parameters": []
+      }
+    },
+    "/v1/apps/{id}/relationships/subscriptionGracePeriod": {
+      "get": {
+        "parameters": []
+      }
+    },
+    "/v1/apps/{id}/subscriptionGracePeriod": {
+      "get": {
+        "parameters": []
+      }
+    },
+    "/v1/apps/{id}/relationships/subscriptionGroups": {
+      "get": {
+        "parameters": [
+          {
+            "name": "limit",
+            "schema": {
+              "type": "integer",
+              "maximum": 200
+            }
+          }
+        ]
+      }
+    },
+    "/v1/apps/{id}/subscriptionGroups": {
+      "get": {
+        "parameters": [
+          {
+            "name": "filter[referenceName]",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "filter[subscriptions.state]",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "MISSING_METADATA",
+                  "READY_TO_SUBMIT",
+                  "WAITING_FOR_REVIEW",
+                  "IN_REVIEW",
+                  "DEVELOPER_ACTION_NEEDED",
+                  "PENDING_BINARY_APPROVAL",
+                  "APPROVED",
+                  "DEVELOPER_REMOVED_FROM_SALE",
+                  "REMOVED_FROM_SALE",
+                  "REJECTED"
+                ]
+              }
+            }
+          },
+          {
+            "name": "sort",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "referenceName",
+                  "-referenceName"
+                ]
+              }
+            }
+          },
+          {
+            "name": "limit",
+            "schema": {
+              "type": "integer",
+              "maximum": 200
+            }
+          },
+          {
+            "name": "include",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "subscriptions",
+                  "subscriptionGroupLocalizations",
+                  "versions"
+                ]
+              }
+            }
+          },
+          {
+            "name": "limit[subscriptions]",
+            "schema": {
+              "type": "integer",
+              "maximum": 50
+            }
+          },
+          {
+            "name": "limit[subscriptionGroupLocalizations]",
+            "schema": {
+              "type": "integer",
+              "maximum": 50
+            }
+          },
+          {
+            "name": "limit[versions]",
+            "schema": {
+              "type": "integer",
+              "maximum": 50
+            }
+          }
+        ]
+      }
+    },
+    "/v1/subscriptionAvailabilities/{id}/relationships/availableTerritories": {
+      "get": {
+        "parameters": [
+          {
+            "name": "limit",
+            "schema": {
+              "type": "integer",
+              "maximum": 200
+            }
+          }
+        ]
+      }
+    },
+    "/v1/subscriptionAvailabilities/{id}/availableTerritories": {
+      "get": {
+        "parameters": [
+          {
+            "name": "limit",
+            "schema": {
+              "type": "integer",
+              "maximum": 200
+            }
+          }
+        ]
+      }
+    },
+    "/v1/subscriptionGroupVersions/{id}/relationships/localizations": {
+      "get": {
+        "parameters": [
+          {
+            "name": "limit",
+            "schema": {
+              "type": "integer",
+              "maximum": 200
+            }
+          }
+        ]
+      }
+    },
+    "/v1/subscriptionGroupVersions/{id}/localizations": {
+      "get": {
+        "parameters": [
+          {
+            "name": "limit",
+            "schema": {
+              "type": "integer",
+              "maximum": 200
+            }
+          },
+          {
+            "name": "include",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "version"
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    "/v1/subscriptionGroups/{id}/relationships/subscriptionGroupLocalizations": {
+      "get": {
+        "parameters": [
+          {
+            "name": "limit",
+            "schema": {
+              "type": "integer",
+              "maximum": 200
+            }
+          }
+        ]
+      }
+    },
+    "/v1/subscriptionGroups/{id}/subscriptionGroupLocalizations": {
+      "get": {
+        "parameters": [
+          {
+            "name": "limit",
+            "schema": {
+              "type": "integer",
+              "maximum": 200
+            }
+          },
+          {
+            "name": "include",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "subscriptionGroup"
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    "/v1/subscriptionGroups/{id}/relationships/subscriptions": {
+      "get": {
+        "parameters": [
+          {
+            "name": "limit",
+            "schema": {
+              "type": "integer",
+              "maximum": 200
+            }
+          }
+        ]
+      }
+    },
+    "/v1/subscriptionGroups/{id}/subscriptions": {
+      "get": {
+        "parameters": [
+          {
+            "name": "filter[productId]",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "filter[name]",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "filter[state]",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "MISSING_METADATA",
+                  "READY_TO_SUBMIT",
+                  "WAITING_FOR_REVIEW",
+                  "IN_REVIEW",
+                  "DEVELOPER_ACTION_NEEDED",
+                  "PENDING_BINARY_APPROVAL",
+                  "APPROVED",
+                  "DEVELOPER_REMOVED_FROM_SALE",
+                  "REMOVED_FROM_SALE",
+                  "REJECTED"
+                ]
+              }
+            }
+          },
+          {
+            "name": "sort",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "name",
+                  "-name"
+                ]
+              }
+            }
+          },
+          {
+            "name": "limit",
+            "schema": {
+              "type": "integer",
+              "maximum": 200
+            }
+          },
+          {
+            "name": "include",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "subscriptionLocalizations",
+                  "appStoreReviewScreenshot",
+                  "group",
+                  "introductoryOffers",
+                  "promotionalOffers",
+                  "offerCodes",
+                  "prices",
+                  "promotedPurchase",
+                  "subscriptionAvailability",
+                  "winBackOffers",
+                  "images",
+                  "planAvailabilities",
+                  "versions"
+                ]
+              }
+            }
+          },
+          {
+            "name": "limit[subscriptionLocalizations]",
+            "schema": {
+              "type": "integer",
+              "maximum": 50
+            }
+          },
+          {
+            "name": "limit[introductoryOffers]",
+            "schema": {
+              "type": "integer",
+              "maximum": 50
+            }
+          },
+          {
+            "name": "limit[promotionalOffers]",
+            "schema": {
+              "type": "integer",
+              "maximum": 50
+            }
+          },
+          {
+            "name": "limit[offerCodes]",
+            "schema": {
+              "type": "integer",
+              "maximum": 50
+            }
+          },
+          {
+            "name": "limit[prices]",
+            "schema": {
+              "type": "integer",
+              "maximum": 50
+            }
+          },
+          {
+            "name": "limit[winBackOffers]",
+            "schema": {
+              "type": "integer",
+              "maximum": 50
+            }
+          },
+          {
+            "name": "limit[images]",
+            "schema": {
+              "type": "integer",
+              "maximum": 50
+            }
+          },
+          {
+            "name": "limit[planAvailabilities]",
+            "schema": {
+              "type": "integer",
+              "maximum": 50
+            }
+          },
+          {
+            "name": "limit[versions]",
+            "schema": {
+              "type": "integer",
+              "maximum": 50
+            }
+          }
+        ]
+      }
+    },
+    "/v1/subscriptionGroups/{id}/relationships/versions": {
+      "get": {
+        "parameters": [
+          {
+            "name": "limit",
+            "schema": {
+              "type": "integer",
+              "maximum": 200
+            }
+          }
+        ]
+      }
+    },
+    "/v1/subscriptionGroups/{id}/versions": {
+      "get": {
+        "parameters": [
+          {
+            "name": "filter[state]",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "PREPARE_FOR_SUBMISSION",
+                  "READY_FOR_REVIEW",
+                  "WAITING_FOR_REVIEW",
+                  "IN_REVIEW",
+                  "ACCEPTED",
+                  "APPROVED",
+                  "REPLACED_WITH_NEW_VERSION",
+                  "REJECTED",
+                  "DEVELOPER_REJECTED"
+                ]
+              }
+            }
+          },
+          {
+            "name": "limit",
+            "schema": {
+              "type": "integer",
+              "maximum": 200
+            }
+          },
+          {
+            "name": "include",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "subscriptionGroup",
+                  "localizations"
+                ]
+              }
+            }
+          },
+          {
+            "name": "limit[localizations]",
+            "schema": {
+              "type": "integer",
+              "maximum": 50
+            }
+          }
+        ]
+      }
+    },
+    "/v1/subscriptionOfferCodeOneTimeUseCodes/{id}/values": {
+      "get": {
+        "parameters": []
+      }
+    },
+    "/v1/subscriptionOfferCodes/{id}/relationships/customCodes": {
+      "get": {
+        "parameters": [
+          {
+            "name": "limit",
+            "schema": {
+              "type": "integer",
+              "maximum": 200
+            }
+          }
+        ]
+      }
+    },
+    "/v1/subscriptionOfferCodes/{id}/customCodes": {
+      "get": {
+        "parameters": [
+          {
+            "name": "limit",
+            "schema": {
+              "type": "integer",
+              "maximum": 200
+            }
+          },
+          {
+            "name": "include",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "offerCode"
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    "/v1/subscriptionOfferCodes/{id}/relationships/oneTimeUseCodes": {
+      "get": {
+        "parameters": [
+          {
+            "name": "limit",
+            "schema": {
+              "type": "integer",
+              "maximum": 200
+            }
+          }
+        ]
+      }
+    },
+    "/v1/subscriptionOfferCodes/{id}/oneTimeUseCodes": {
+      "get": {
+        "parameters": [
+          {
+            "name": "limit",
+            "schema": {
+              "type": "integer",
+              "maximum": 200
+            }
+          },
+          {
+            "name": "include",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "offerCode"
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    "/v1/subscriptionOfferCodes/{id}/relationships/prices": {
+      "get": {
+        "parameters": [
+          {
+            "name": "limit",
+            "schema": {
+              "type": "integer",
+              "maximum": 200
+            }
+          }
+        ]
+      }
+    },
+    "/v1/subscriptionOfferCodes/{id}/prices": {
+      "get": {
+        "parameters": [
+          {
+            "name": "filter[territory]",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "limit",
+            "schema": {
+              "type": "integer",
+              "maximum": 200
+            }
+          },
+          {
+            "name": "include",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "territory",
+                  "subscriptionPricePoint"
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    "/v1/subscriptionPlanAvailabilities/{id}/relationships/availableTerritories": {
+      "get": {
+        "parameters": [
+          {
+            "name": "limit",
+            "schema": {
+              "type": "integer",
+              "maximum": 200
+            }
+          }
+        ]
+      },
+      "patch": {
+        "parameters": [],
+        "body": {
+          "$ref": "#/components/schemas/SubscriptionPlanAvailabilityAvailableTerritoriesLinkagesRequest"
+        }
+      }
+    },
+    "/v1/subscriptionPlanAvailabilities/{id}/availableTerritories": {
+      "get": {
+        "parameters": [
+          {
+            "name": "limit",
+            "schema": {
+              "type": "integer",
+              "maximum": 200
+            }
+          }
+        ]
+      }
+    },
+    "/v1/subscriptionPricePoints/{id}/adjustedEqualizations": {
+      "get": {
+        "parameters": [
+          {
+            "name": "filter[territory]",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "filter[subscription]",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "filter[upfrontPricePointId]",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "filter[planType]",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "limit",
+            "schema": {
+              "type": "integer",
+              "maximum": 8000
+            }
+          },
+          {
+            "name": "include",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "territory"
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    "/v1/subscriptionPricePoints/{id}/relationships/equalizations": {
+      "get": {
+        "parameters": [
+          {
+            "name": "limit",
+            "schema": {
+              "type": "integer",
+              "maximum": 8000
+            }
+          }
+        ]
+      }
+    },
+    "/v1/subscriptionPricePoints/{id}/equalizations": {
+      "get": {
+        "parameters": [
+          {
+            "name": "filter[territory]",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "filter[subscription]",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "filter[upfrontPricePointId]",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "filter[planType]",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "limit",
+            "schema": {
+              "type": "integer",
+              "maximum": 8000
+            }
+          },
+          {
+            "name": "include",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "territory"
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    "/v1/subscriptionPromotionalOffers/{id}/relationships/prices": {
+      "get": {
+        "parameters": [
+          {
+            "name": "limit",
+            "schema": {
+              "type": "integer",
+              "maximum": 200
+            }
+          }
+        ]
+      }
+    },
+    "/v1/subscriptionPromotionalOffers/{id}/prices": {
+      "get": {
+        "parameters": [
+          {
+            "name": "filter[territory]",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "limit",
+            "schema": {
+              "type": "integer",
+              "maximum": 200
+            }
+          },
+          {
+            "name": "include",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "territory",
+                  "subscriptionPricePoint"
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    "/v1/subscriptionVersions/{id}/relationships/image": {
+      "get": {
+        "parameters": []
+      }
+    },
+    "/v1/subscriptionVersions/{id}/image": {
+      "get": {
+        "parameters": []
+      }
+    },
+    "/v1/subscriptionVersions/{id}/relationships/images": {
+      "get": {
+        "parameters": [
+          {
+            "name": "limit",
+            "schema": {
+              "type": "integer",
+              "maximum": 200
+            }
+          }
+        ]
+      }
+    },
+    "/v1/subscriptionVersions/{id}/images": {
+      "get": {
+        "parameters": [
+          {
+            "name": "limit",
+            "schema": {
+              "type": "integer",
+              "maximum": 200
+            }
+          }
+        ]
+      }
+    },
+    "/v1/subscriptionVersions/{id}/relationships/localizations": {
+      "get": {
+        "parameters": [
+          {
+            "name": "limit",
+            "schema": {
+              "type": "integer",
+              "maximum": 200
+            }
+          }
+        ]
+      }
+    },
+    "/v1/subscriptionVersions/{id}/localizations": {
+      "get": {
+        "parameters": [
+          {
+            "name": "limit",
+            "schema": {
+              "type": "integer",
+              "maximum": 200
+            }
+          },
+          {
+            "name": "include",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "version"
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    "/v1/subscriptions/{id}/relationships/appStoreReviewScreenshot": {
+      "get": {
+        "parameters": []
+      }
+    },
+    "/v1/subscriptions/{id}/appStoreReviewScreenshot": {
+      "get": {
+        "parameters": [
+          {
+            "name": "include",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "subscription"
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    "/v1/subscriptions/{id}/relationships/images": {
+      "get": {
+        "parameters": [
+          {
+            "name": "limit",
+            "schema": {
+              "type": "integer",
+              "maximum": 200
+            }
+          }
+        ]
+      }
+    },
+    "/v1/subscriptions/{id}/images": {
+      "get": {
+        "parameters": [
+          {
+            "name": "limit",
+            "schema": {
+              "type": "integer",
+              "maximum": 200
+            }
+          },
+          {
+            "name": "include",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "subscription"
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    "/v1/subscriptions/{id}/relationships/introductoryOffers": {
+      "get": {
+        "parameters": [
+          {
+            "name": "limit",
+            "schema": {
+              "type": "integer",
+              "maximum": 200
+            }
+          }
+        ]
+      },
+      "delete": {
+        "parameters": [],
+        "body": {
+          "$ref": "#/components/schemas/SubscriptionIntroductoryOffersLinkagesRequest"
+        }
+      }
+    },
+    "/v1/subscriptions/{id}/introductoryOffers": {
+      "get": {
+        "parameters": [
+          {
+            "name": "filter[territory]",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "limit",
+            "schema": {
+              "type": "integer",
+              "maximum": 200
+            }
+          },
+          {
+            "name": "include",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "subscription",
+                  "territory",
+                  "subscriptionPricePoint"
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    "/v1/subscriptions/{id}/relationships/offerCodes": {
+      "get": {
+        "parameters": [
+          {
+            "name": "limit",
+            "schema": {
+              "type": "integer",
+              "maximum": 200
+            }
+          }
+        ]
+      }
+    },
+    "/v1/subscriptions/{id}/offerCodes": {
+      "get": {
+        "parameters": [
+          {
+            "name": "filter[territory]",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "limit",
+            "schema": {
+              "type": "integer",
+              "maximum": 200
+            }
+          },
+          {
+            "name": "include",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "subscription",
+                  "oneTimeUseCodes",
+                  "customCodes",
+                  "prices"
+                ]
+              }
+            }
+          },
+          {
+            "name": "limit[oneTimeUseCodes]",
+            "schema": {
+              "type": "integer",
+              "maximum": 50
+            }
+          },
+          {
+            "name": "limit[customCodes]",
+            "schema": {
+              "type": "integer",
+              "maximum": 50
+            }
+          },
+          {
+            "name": "limit[prices]",
+            "schema": {
+              "type": "integer",
+              "maximum": 50
+            }
+          }
+        ]
+      }
+    },
+    "/v1/subscriptions/{id}/relationships/planAvailabilities": {
+      "get": {
+        "parameters": [
+          {
+            "name": "limit",
+            "schema": {
+              "type": "integer",
+              "maximum": 200
+            }
+          }
+        ]
+      }
+    },
+    "/v1/subscriptions/{id}/planAvailabilities": {
+      "get": {
+        "parameters": [
+          {
+            "name": "limit",
+            "schema": {
+              "type": "integer",
+              "maximum": 200
+            }
+          },
+          {
+            "name": "include",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "availableTerritories"
+                ]
+              }
+            }
+          },
+          {
+            "name": "limit[availableTerritories]",
+            "schema": {
+              "type": "integer",
+              "maximum": 50
+            }
+          }
+        ]
+      }
+    },
+    "/v1/subscriptions/{id}/relationships/pricePoints": {
+      "get": {
+        "parameters": [
+          {
+            "name": "limit",
+            "schema": {
+              "type": "integer",
+              "maximum": 8000
+            }
+          }
+        ]
+      }
+    },
+    "/v1/subscriptions/{id}/pricePoints": {
+      "get": {
+        "parameters": [
+          {
+            "name": "filter[territory]",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "filter[upfrontPricePointId]",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "filter[planType]",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "limit",
+            "schema": {
+              "type": "integer",
+              "maximum": 8000
+            }
+          },
+          {
+            "name": "include",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "territory"
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    "/v1/subscriptions/{id}/relationships/prices": {
+      "get": {
+        "parameters": [
+          {
+            "name": "limit",
+            "schema": {
+              "type": "integer",
+              "maximum": 200
+            }
+          }
+        ]
+      },
+      "delete": {
+        "parameters": [],
+        "body": {
+          "$ref": "#/components/schemas/SubscriptionPricesLinkagesRequest"
+        }
+      }
+    },
+    "/v1/subscriptions/{id}/prices": {
+      "get": {
+        "parameters": [
+          {
+            "name": "filter[planType]",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "MONTHLY",
+                  "UPFRONT"
+                ]
+              }
+            }
+          },
+          {
+            "name": "filter[subscriptionPricePoint]",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "filter[territory]",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "limit",
+            "schema": {
+              "type": "integer",
+              "maximum": 200
+            }
+          },
+          {
+            "name": "include",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "territory",
+                  "subscriptionPricePoint"
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    "/v1/subscriptions/{id}/relationships/promotedPurchase": {
+      "get": {
+        "parameters": []
+      }
+    },
+    "/v1/subscriptions/{id}/promotedPurchase": {
+      "get": {
+        "parameters": [
+          {
+            "name": "include",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "inAppPurchaseV2",
+                  "subscription"
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    "/v1/subscriptions/{id}/relationships/promotionalOffers": {
+      "get": {
+        "parameters": [
+          {
+            "name": "limit",
+            "schema": {
+              "type": "integer",
+              "maximum": 200
+            }
+          }
+        ]
+      }
+    },
+    "/v1/subscriptions/{id}/promotionalOffers": {
+      "get": {
+        "parameters": [
+          {
+            "name": "filter[territory]",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "limit",
+            "schema": {
+              "type": "integer",
+              "maximum": 200
+            }
+          },
+          {
+            "name": "include",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "subscription",
+                  "prices"
+                ]
+              }
+            }
+          },
+          {
+            "name": "limit[prices]",
+            "schema": {
+              "type": "integer",
+              "maximum": 50
+            }
+          }
+        ]
+      }
+    },
+    "/v1/subscriptions/{id}/relationships/subscriptionAvailability": {
+      "get": {
+        "parameters": []
+      }
+    },
+    "/v1/subscriptions/{id}/subscriptionAvailability": {
+      "get": {
+        "parameters": [
+          {
+            "name": "include",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "availableTerritories"
+                ]
+              }
+            }
+          },
+          {
+            "name": "limit[availableTerritories]",
+            "schema": {
+              "type": "integer",
+              "maximum": 50
+            }
+          }
+        ]
+      }
+    },
+    "/v1/subscriptions/{id}/relationships/subscriptionLocalizations": {
+      "get": {
+        "parameters": [
+          {
+            "name": "limit",
+            "schema": {
+              "type": "integer",
+              "maximum": 200
+            }
+          }
+        ]
+      }
+    },
+    "/v1/subscriptions/{id}/subscriptionLocalizations": {
+      "get": {
+        "parameters": [
+          {
+            "name": "limit",
+            "schema": {
+              "type": "integer",
+              "maximum": 200
+            }
+          },
+          {
+            "name": "include",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "subscription"
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    "/v1/subscriptions/{id}/relationships/versions": {
+      "get": {
+        "parameters": [
+          {
+            "name": "limit",
+            "schema": {
+              "type": "integer",
+              "maximum": 200
+            }
+          }
+        ]
+      }
+    },
+    "/v1/subscriptions/{id}/versions": {
+      "get": {
+        "parameters": [
+          {
+            "name": "filter[state]",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "PREPARE_FOR_SUBMISSION",
+                  "READY_FOR_REVIEW",
+                  "WAITING_FOR_REVIEW",
+                  "IN_REVIEW",
+                  "ACCEPTED",
+                  "APPROVED",
+                  "REPLACED_WITH_NEW_VERSION",
+                  "REJECTED",
+                  "DEVELOPER_REJECTED"
+                ]
+              }
+            }
+          },
+          {
+            "name": "limit",
+            "schema": {
+              "type": "integer",
+              "maximum": 200
+            }
+          },
+          {
+            "name": "include",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "subscription",
+                  "image",
+                  "images",
+                  "localizations"
+                ]
+              }
+            }
+          },
+          {
+            "name": "limit[images]",
+            "schema": {
+              "type": "integer",
+              "maximum": 50
+            }
+          },
+          {
+            "name": "limit[localizations]",
+            "schema": {
+              "type": "integer",
+              "maximum": 50
+            }
+          }
+        ]
+      }
+    },
+    "/v1/subscriptions/{id}/relationships/winBackOffers": {
+      "get": {
+        "parameters": [
+          {
+            "name": "limit",
+            "schema": {
+              "type": "integer",
+              "maximum": 200
+            }
+          }
+        ]
+      }
+    },
+    "/v1/subscriptions/{id}/winBackOffers": {
+      "get": {
+        "parameters": [
+          {
+            "name": "limit",
+            "schema": {
+              "type": "integer",
+              "maximum": 200
+            }
+          },
+          {
+            "name": "include",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "prices"
+                ]
+              }
+            }
+          },
+          {
+            "name": "limit[prices]",
+            "schema": {
+              "type": "integer",
+              "maximum": 50
+            }
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "OfferCodeEnvironment": {
+        "type": "string",
+        "enum": [
+          "PRODUCTION",
+          "SANDBOX"
+        ]
+      },
+      "SubscriptionAppStoreReviewScreenshotCreateRequest": {
+        "type": "object",
+        "title": "SubscriptionAppStoreReviewScreenshotCreateRequest",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "subscriptionAppStoreReviewScreenshots"
+                ]
+              },
+              "attributes": {
+                "type": "object",
+                "properties": {
+                  "fileSize": {
+                    "type": "integer"
+                  },
+                  "fileName": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "fileName",
+                  "fileSize"
+                ]
+              },
+              "relationships": {
+                "type": "object",
+                "properties": {
+                  "subscription": {
+                    "type": "object",
+                    "properties": {
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string",
+                            "enum": [
+                              "subscriptions"
+                            ]
+                          },
+                          "id": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "type"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "data"
+                    ]
+                  }
+                },
+                "required": [
+                  "subscription"
+                ]
+              }
+            },
+            "required": [
+              "relationships",
+              "attributes",
+              "type"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "SubscriptionAppStoreReviewScreenshotUpdateRequest": {
+        "type": "object",
+        "title": "SubscriptionAppStoreReviewScreenshotUpdateRequest",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "subscriptionAppStoreReviewScreenshots"
+                ]
+              },
+              "id": {
+                "type": "string"
+              },
+              "attributes": {
+                "type": "object",
+                "properties": {
+                  "sourceFileChecksum": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "uploaded": {
+                    "type": "boolean",
+                    "nullable": true
+                  }
+                }
+              }
+            },
+            "required": [
+              "id",
+              "type"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "SubscriptionAvailabilityCreateRequest": {
+        "type": "object",
+        "title": "SubscriptionAvailabilityCreateRequest",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "subscriptionAvailabilities"
+                ]
+              },
+              "attributes": {
+                "type": "object",
+                "properties": {
+                  "availableInNewTerritories": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "availableInNewTerritories"
+                ]
+              },
+              "relationships": {
+                "type": "object",
+                "properties": {
+                  "subscription": {
+                    "type": "object",
+                    "properties": {
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string",
+                            "enum": [
+                              "subscriptions"
+                            ]
+                          },
+                          "id": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "type"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "data"
+                    ]
+                  },
+                  "availableTerritories": {
+                    "type": "object",
+                    "properties": {
+                      "data": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "enum": [
+                                "territories"
+                              ]
+                            },
+                            "id": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "type"
+                          ]
+                        }
+                      }
+                    },
+                    "required": [
+                      "data"
+                    ]
+                  }
+                },
+                "required": [
+                  "subscription",
+                  "availableTerritories"
+                ]
+              }
+            },
+            "required": [
+              "relationships",
+              "attributes",
+              "type"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "deprecated": true
+      },
+      "SubscriptionCreateRequest": {
+        "type": "object",
+        "title": "SubscriptionCreateRequest",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "subscriptions"
+                ]
+              },
+              "attributes": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "productId": {
+                    "type": "string"
+                  },
+                  "familySharable": {
+                    "type": "boolean",
+                    "nullable": true
+                  },
+                  "subscriptionPeriod": {
+                    "type": "string",
+                    "nullable": true,
+                    "enum": [
+                      "ONE_WEEK",
+                      "ONE_MONTH",
+                      "TWO_MONTHS",
+                      "THREE_MONTHS",
+                      "SIX_MONTHS",
+                      "ONE_YEAR"
+                    ]
+                  },
+                  "reviewNote": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "groupLevel": {
+                    "type": "integer",
+                    "nullable": true
+                  }
+                },
+                "required": [
+                  "productId",
+                  "name"
+                ]
+              },
+              "relationships": {
+                "type": "object",
+                "properties": {
+                  "group": {
+                    "type": "object",
+                    "properties": {
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string",
+                            "enum": [
+                              "subscriptionGroups"
+                            ]
+                          },
+                          "id": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "type"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "data"
+                    ]
+                  }
+                },
+                "required": [
+                  "group"
+                ]
+              }
+            },
+            "required": [
+              "relationships",
+              "attributes",
+              "type"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "SubscriptionCustomerEligibility": {
+        "type": "string",
+        "enum": [
+          "NEW",
+          "EXISTING",
+          "EXPIRED"
+        ]
+      },
+      "SubscriptionGracePeriodDuration": {
+        "type": "string",
+        "enum": [
+          "THREE_DAYS",
+          "SIXTEEN_DAYS",
+          "TWENTY_EIGHT_DAYS"
+        ]
+      },
+      "SubscriptionGracePeriodUpdateRequest": {
+        "type": "object",
+        "title": "SubscriptionGracePeriodUpdateRequest",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "subscriptionGracePeriods"
+                ]
+              },
+              "id": {
+                "type": "string"
+              },
+              "attributes": {
+                "type": "object",
+                "properties": {
+                  "optIn": {
+                    "type": "boolean",
+                    "nullable": true
+                  },
+                  "sandboxOptIn": {
+                    "type": "boolean",
+                    "nullable": true
+                  },
+                  "duration": {
+                    "nullable": true,
+                    "$ref": "#/components/schemas/SubscriptionGracePeriodDuration"
+                  },
+                  "renewalType": {
+                    "type": "string",
+                    "nullable": true,
+                    "enum": [
+                      "ALL_RENEWALS",
+                      "PAID_TO_PAID_ONLY"
+                    ]
+                  }
+                }
+              }
+            },
+            "required": [
+              "id",
+              "type"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "SubscriptionGroupCreateRequest": {
+        "type": "object",
+        "title": "SubscriptionGroupCreateRequest",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "subscriptionGroups"
+                ]
+              },
+              "attributes": {
+                "type": "object",
+                "properties": {
+                  "referenceName": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "referenceName"
+                ]
+              },
+              "relationships": {
+                "type": "object",
+                "properties": {
+                  "app": {
+                    "type": "object",
+                    "properties": {
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string",
+                            "enum": [
+                              "apps"
+                            ]
+                          },
+                          "id": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "type"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "data"
+                    ]
+                  }
+                },
+                "required": [
+                  "app"
+                ]
+              }
+            },
+            "required": [
+              "relationships",
+              "attributes",
+              "type"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "SubscriptionGroupLocalizationCreateRequest": {
+        "type": "object",
+        "title": "SubscriptionGroupLocalizationCreateRequest",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "subscriptionGroupLocalizations"
+                ]
+              },
+              "attributes": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "customAppName": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "locale": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "name",
+                  "locale"
+                ]
+              },
+              "relationships": {
+                "type": "object",
+                "properties": {
+                  "subscriptionGroup": {
+                    "type": "object",
+                    "properties": {
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string",
+                            "enum": [
+                              "subscriptionGroups"
+                            ]
+                          },
+                          "id": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "type"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "data"
+                    ]
+                  }
+                },
+                "required": [
+                  "subscriptionGroup"
+                ]
+              }
+            },
+            "required": [
+              "relationships",
+              "attributes",
+              "type"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "SubscriptionGroupLocalizationUpdateRequest": {
+        "type": "object",
+        "title": "SubscriptionGroupLocalizationUpdateRequest",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "subscriptionGroupLocalizations"
+                ]
+              },
+              "id": {
+                "type": "string"
+              },
+              "attributes": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "customAppName": {
+                    "type": "string",
+                    "nullable": true
+                  }
+                }
+              }
+            },
+            "required": [
+              "id",
+              "type"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "SubscriptionGroupLocalizationV2CreateRequest": {
+        "type": "object",
+        "title": "SubscriptionGroupLocalizationV2CreateRequest",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "subscriptionGroupLocalizations"
+                ]
+              },
+              "attributes": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "customAppName": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "locale": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "name",
+                  "locale"
+                ]
+              },
+              "relationships": {
+                "type": "object",
+                "properties": {
+                  "version": {
+                    "type": "object",
+                    "properties": {
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string",
+                            "enum": [
+                              "subscriptionGroupVersions"
+                            ]
+                          },
+                          "id": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "type"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "data"
+                    ]
+                  }
+                },
+                "required": [
+                  "version"
+                ]
+              }
+            },
+            "required": [
+              "relationships",
+              "attributes",
+              "type"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "SubscriptionGroupLocalizationV2UpdateRequest": {
+        "type": "object",
+        "title": "SubscriptionGroupLocalizationV2UpdateRequest",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "subscriptionGroupLocalizations"
+                ]
+              },
+              "id": {
+                "type": "string"
+              },
+              "attributes": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "customAppName": {
+                    "type": "string",
+                    "nullable": true
+                  }
+                }
+              }
+            },
+            "required": [
+              "id",
+              "type"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "SubscriptionGroupSubmissionCreateRequest": {
+        "type": "object",
+        "title": "SubscriptionGroupSubmissionCreateRequest",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "subscriptionGroupSubmissions"
+                ]
+              },
+              "relationships": {
+                "type": "object",
+                "properties": {
+                  "subscriptionGroup": {
+                    "type": "object",
+                    "properties": {
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string",
+                            "enum": [
+                              "subscriptionGroups"
+                            ]
+                          },
+                          "id": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "type"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "data"
+                    ]
+                  }
+                },
+                "required": [
+                  "subscriptionGroup"
+                ]
+              }
+            },
+            "required": [
+              "relationships",
+              "type"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "SubscriptionGroupUpdateRequest": {
+        "type": "object",
+        "title": "SubscriptionGroupUpdateRequest",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "subscriptionGroups"
+                ]
+              },
+              "id": {
+                "type": "string"
+              },
+              "attributes": {
+                "type": "object",
+                "properties": {
+                  "referenceName": {
+                    "type": "string",
+                    "nullable": true
+                  }
+                }
+              }
+            },
+            "required": [
+              "id",
+              "type"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "SubscriptionGroupVersionCreateRequest": {
+        "type": "object",
+        "title": "SubscriptionGroupVersionCreateRequest",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "subscriptionGroupVersions"
+                ]
+              },
+              "relationships": {
+                "type": "object",
+                "properties": {
+                  "subscriptionGroup": {
+                    "type": "object",
+                    "properties": {
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string",
+                            "enum": [
+                              "subscriptionGroups"
+                            ]
+                          },
+                          "id": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "type"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "data"
+                    ]
+                  }
+                },
+                "required": [
+                  "subscriptionGroup"
+                ]
+              }
+            },
+            "required": [
+              "relationships",
+              "type"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "SubscriptionImageCreateRequest": {
+        "type": "object",
+        "title": "SubscriptionImageCreateRequest",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "subscriptionImages"
+                ]
+              },
+              "attributes": {
+                "type": "object",
+                "properties": {
+                  "fileSize": {
+                    "type": "integer"
+                  },
+                  "fileName": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "fileName",
+                  "fileSize"
+                ]
+              },
+              "relationships": {
+                "type": "object",
+                "properties": {
+                  "subscription": {
+                    "type": "object",
+                    "properties": {
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string",
+                            "enum": [
+                              "subscriptions"
+                            ]
+                          },
+                          "id": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "type"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "data"
+                    ]
+                  }
+                },
+                "required": [
+                  "subscription"
+                ]
+              }
+            },
+            "required": [
+              "relationships",
+              "attributes",
+              "type"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "SubscriptionImageUpdateRequest": {
+        "type": "object",
+        "title": "SubscriptionImageUpdateRequest",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "subscriptionImages"
+                ]
+              },
+              "id": {
+                "type": "string"
+              },
+              "attributes": {
+                "type": "object",
+                "properties": {
+                  "sourceFileChecksum": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "uploaded": {
+                    "type": "boolean",
+                    "nullable": true
+                  }
+                }
+              }
+            },
+            "required": [
+              "id",
+              "type"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "SubscriptionImageV2CreateRequest": {
+        "type": "object",
+        "title": "SubscriptionImageV2CreateRequest",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "subscriptionImages"
+                ]
+              },
+              "attributes": {
+                "type": "object",
+                "properties": {
+                  "fileSize": {
+                    "type": "integer"
+                  },
+                  "fileName": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "fileName",
+                  "fileSize"
+                ]
+              },
+              "relationships": {
+                "type": "object",
+                "properties": {
+                  "version": {
+                    "type": "object",
+                    "properties": {
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string",
+                            "enum": [
+                              "subscriptionVersions"
+                            ]
+                          },
+                          "id": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "type"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "data"
+                    ]
+                  }
+                },
+                "required": [
+                  "version"
+                ]
+              }
+            },
+            "required": [
+              "relationships",
+              "attributes",
+              "type"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "SubscriptionImageV2UpdateRequest": {
+        "type": "object",
+        "title": "SubscriptionImageV2UpdateRequest",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "subscriptionImages"
+                ]
+              },
+              "id": {
+                "type": "string"
+              },
+              "attributes": {
+                "type": "object",
+                "properties": {
+                  "uploaded": {
+                    "type": "boolean",
+                    "nullable": true
+                  }
+                }
+              }
+            },
+            "required": [
+              "id",
+              "type"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "SubscriptionIntroductoryOfferCreateRequest": {
+        "type": "object",
+        "title": "SubscriptionIntroductoryOfferCreateRequest",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "subscriptionIntroductoryOffers"
+                ]
+              },
+              "attributes": {
+                "type": "object",
+                "properties": {
+                  "startDate": {
+                    "type": "string",
+                    "format": "date",
+                    "nullable": true
+                  },
+                  "endDate": {
+                    "type": "string",
+                    "format": "date",
+                    "nullable": true
+                  },
+                  "duration": {
+                    "$ref": "#/components/schemas/SubscriptionOfferDuration"
+                  },
+                  "offerMode": {
+                    "$ref": "#/components/schemas/SubscriptionOfferMode"
+                  },
+                  "numberOfPeriods": {
+                    "type": "integer"
+                  },
+                  "targetSubscriptionPlanType": {
+                    "nullable": true,
+                    "$ref": "#/components/schemas/SubscriptionPlanType"
+                  }
+                },
+                "required": [
+                  "duration",
+                  "numberOfPeriods",
+                  "offerMode"
+                ]
+              },
+              "relationships": {
+                "type": "object",
+                "properties": {
+                  "subscription": {
+                    "type": "object",
+                    "properties": {
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string",
+                            "enum": [
+                              "subscriptions"
+                            ]
+                          },
+                          "id": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "type"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "data"
+                    ]
+                  },
+                  "territory": {
+                    "type": "object",
+                    "properties": {
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string",
+                            "enum": [
+                              "territories"
+                            ]
+                          },
+                          "id": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "type"
+                        ]
+                      }
+                    }
+                  },
+                  "subscriptionPricePoint": {
+                    "type": "object",
+                    "properties": {
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string",
+                            "enum": [
+                              "subscriptionPricePoints"
+                            ]
+                          },
+                          "id": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "type"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "required": [
+                  "subscription"
+                ]
+              }
+            },
+            "required": [
+              "relationships",
+              "attributes",
+              "type"
+            ]
+          },
+          "included": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SubscriptionPricePointInlineCreate"
+            }
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "SubscriptionIntroductoryOfferInlineCreate": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "subscriptionIntroductoryOffers"
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "attributes": {
+            "type": "object",
+            "properties": {
+              "startDate": {
+                "type": "string",
+                "format": "date",
+                "nullable": true
+              },
+              "endDate": {
+                "type": "string",
+                "format": "date",
+                "nullable": true
+              },
+              "duration": {
+                "$ref": "#/components/schemas/SubscriptionOfferDuration"
+              },
+              "offerMode": {
+                "$ref": "#/components/schemas/SubscriptionOfferMode"
+              },
+              "numberOfPeriods": {
+                "type": "integer"
+              },
+              "targetSubscriptionPlanType": {
+                "nullable": true,
+                "$ref": "#/components/schemas/SubscriptionPlanType"
+              }
+            },
+            "required": [
+              "duration",
+              "numberOfPeriods",
+              "offerMode"
+            ]
+          },
+          "relationships": {
+            "type": "object",
+            "properties": {
+              "subscription": {
+                "type": "object",
+                "properties": {
+                  "data": {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": [
+                          "subscriptions"
+                        ]
+                      },
+                      "id": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "type"
+                    ]
+                  }
+                }
+              },
+              "territory": {
+                "type": "object",
+                "properties": {
+                  "data": {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": [
+                          "territories"
+                        ]
+                      },
+                      "id": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "type"
+                    ]
+                  }
+                }
+              },
+              "subscriptionPricePoint": {
+                "type": "object",
+                "properties": {
+                  "data": {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": [
+                          "subscriptionPricePoints"
+                        ]
+                      },
+                      "id": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "type"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": [
+          "attributes",
+          "type"
+        ]
+      },
+      "SubscriptionIntroductoryOfferUpdateRequest": {
+        "type": "object",
+        "title": "SubscriptionIntroductoryOfferUpdateRequest",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "subscriptionIntroductoryOffers"
+                ]
+              },
+              "id": {
+                "type": "string"
+              },
+              "attributes": {
+                "type": "object",
+                "properties": {
+                  "endDate": {
+                    "type": "string",
+                    "format": "date",
+                    "nullable": true
+                  }
+                }
+              }
+            },
+            "required": [
+              "id",
+              "type"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "SubscriptionIntroductoryOffersLinkagesRequest": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "subscriptionIntroductoryOffers"
+                  ]
+                },
+                "id": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "type"
+              ]
+            }
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "SubscriptionLocalizationCreateRequest": {
+        "type": "object",
+        "title": "SubscriptionLocalizationCreateRequest",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "subscriptionLocalizations"
+                ]
+              },
+              "attributes": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "locale": {
+                    "type": "string"
+                  },
+                  "description": {
+                    "type": "string",
+                    "nullable": true
+                  }
+                },
+                "required": [
+                  "name",
+                  "locale"
+                ]
+              },
+              "relationships": {
+                "type": "object",
+                "properties": {
+                  "subscription": {
+                    "type": "object",
+                    "properties": {
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string",
+                            "enum": [
+                              "subscriptions"
+                            ]
+                          },
+                          "id": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "type"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "data"
+                    ]
+                  }
+                },
+                "required": [
+                  "subscription"
+                ]
+              }
+            },
+            "required": [
+              "relationships",
+              "attributes",
+              "type"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "SubscriptionLocalizationUpdateRequest": {
+        "type": "object",
+        "title": "SubscriptionLocalizationUpdateRequest",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "subscriptionLocalizations"
+                ]
+              },
+              "id": {
+                "type": "string"
+              },
+              "attributes": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "description": {
+                    "type": "string",
+                    "nullable": true
+                  }
+                }
+              }
+            },
+            "required": [
+              "id",
+              "type"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "SubscriptionLocalizationV2CreateRequest": {
+        "type": "object",
+        "title": "SubscriptionLocalizationV2CreateRequest",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "subscriptionLocalizations"
+                ]
+              },
+              "attributes": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "locale": {
+                    "type": "string"
+                  },
+                  "description": {
+                    "type": "string",
+                    "nullable": true
+                  }
+                },
+                "required": [
+                  "name",
+                  "locale"
+                ]
+              },
+              "relationships": {
+                "type": "object",
+                "properties": {
+                  "version": {
+                    "type": "object",
+                    "properties": {
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string",
+                            "enum": [
+                              "subscriptionVersions"
+                            ]
+                          },
+                          "id": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "type"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "data"
+                    ]
+                  }
+                },
+                "required": [
+                  "version"
+                ]
+              }
+            },
+            "required": [
+              "relationships",
+              "attributes",
+              "type"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "SubscriptionLocalizationV2UpdateRequest": {
+        "type": "object",
+        "title": "SubscriptionLocalizationV2UpdateRequest",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "subscriptionLocalizations"
+                ]
+              },
+              "id": {
+                "type": "string"
+              },
+              "attributes": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "description": {
+                    "type": "string",
+                    "nullable": true
+                  }
+                }
+              }
+            },
+            "required": [
+              "id",
+              "type"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "SubscriptionOfferCodeCreateRequest": {
+        "type": "object",
+        "title": "SubscriptionOfferCodeCreateRequest",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "subscriptionOfferCodes"
+                ]
+              },
+              "attributes": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "customerEligibilities": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/SubscriptionCustomerEligibility"
+                    }
+                  },
+                  "offerEligibility": {
+                    "$ref": "#/components/schemas/SubscriptionOfferEligibility"
+                  },
+                  "duration": {
+                    "$ref": "#/components/schemas/SubscriptionOfferDuration"
+                  },
+                  "offerMode": {
+                    "$ref": "#/components/schemas/SubscriptionOfferMode"
+                  },
+                  "numberOfPeriods": {
+                    "type": "integer"
+                  },
+                  "autoRenewEnabled": {
+                    "type": "boolean",
+                    "nullable": true
+                  },
+                  "targetSubscriptionPlanType": {
+                    "nullable": true,
+                    "$ref": "#/components/schemas/SubscriptionPlanType"
+                  }
+                },
+                "required": [
+                  "duration",
+                  "offerEligibility",
+                  "name",
+                  "numberOfPeriods",
+                  "offerMode",
+                  "customerEligibilities"
+                ]
+              },
+              "relationships": {
+                "type": "object",
+                "properties": {
+                  "subscription": {
+                    "type": "object",
+                    "properties": {
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string",
+                            "enum": [
+                              "subscriptions"
+                            ]
+                          },
+                          "id": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "type"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "data"
+                    ]
+                  },
+                  "prices": {
+                    "type": "object",
+                    "properties": {
+                      "data": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "enum": [
+                                "subscriptionOfferCodePrices"
+                              ]
+                            },
+                            "id": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "type"
+                          ]
+                        }
+                      }
+                    },
+                    "required": [
+                      "data"
+                    ]
+                  }
+                },
+                "required": [
+                  "subscription",
+                  "prices"
+                ]
+              }
+            },
+            "required": [
+              "relationships",
+              "attributes",
+              "type"
+            ]
+          },
+          "included": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SubscriptionOfferCodePriceInlineCreate"
+            }
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "SubscriptionOfferCodeCustomCodeCreateRequest": {
+        "type": "object",
+        "title": "SubscriptionOfferCodeCustomCodeCreateRequest",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "subscriptionOfferCodeCustomCodes"
+                ]
+              },
+              "attributes": {
+                "type": "object",
+                "properties": {
+                  "customCode": {
+                    "type": "string"
+                  },
+                  "numberOfCodes": {
+                    "type": "integer"
+                  },
+                  "expirationDate": {
+                    "type": "string",
+                    "format": "date",
+                    "nullable": true
+                  }
+                },
+                "required": [
+                  "numberOfCodes",
+                  "customCode"
+                ]
+              },
+              "relationships": {
+                "type": "object",
+                "properties": {
+                  "offerCode": {
+                    "type": "object",
+                    "properties": {
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string",
+                            "enum": [
+                              "subscriptionOfferCodes"
+                            ]
+                          },
+                          "id": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "type"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "data"
+                    ]
+                  }
+                },
+                "required": [
+                  "offerCode"
+                ]
+              }
+            },
+            "required": [
+              "relationships",
+              "attributes",
+              "type"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "SubscriptionOfferCodeCustomCodeUpdateRequest": {
+        "type": "object",
+        "title": "SubscriptionOfferCodeCustomCodeUpdateRequest",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "subscriptionOfferCodeCustomCodes"
+                ]
+              },
+              "id": {
+                "type": "string"
+              },
+              "attributes": {
+                "type": "object",
+                "properties": {
+                  "active": {
+                    "type": "boolean",
+                    "nullable": true
+                  }
+                }
+              }
+            },
+            "required": [
+              "id",
+              "type"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "SubscriptionOfferCodeOneTimeUseCodeCreateRequest": {
+        "type": "object",
+        "title": "SubscriptionOfferCodeOneTimeUseCodeCreateRequest",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "subscriptionOfferCodeOneTimeUseCodes"
+                ]
+              },
+              "attributes": {
+                "type": "object",
+                "properties": {
+                  "numberOfCodes": {
+                    "type": "integer"
+                  },
+                  "expirationDate": {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  "environment": {
+                    "nullable": true,
+                    "$ref": "#/components/schemas/OfferCodeEnvironment"
+                  }
+                },
+                "required": [
+                  "numberOfCodes",
+                  "expirationDate"
+                ]
+              },
+              "relationships": {
+                "type": "object",
+                "properties": {
+                  "offerCode": {
+                    "type": "object",
+                    "properties": {
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string",
+                            "enum": [
+                              "subscriptionOfferCodes"
+                            ]
+                          },
+                          "id": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "type"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "data"
+                    ]
+                  }
+                },
+                "required": [
+                  "offerCode"
+                ]
+              }
+            },
+            "required": [
+              "relationships",
+              "attributes",
+              "type"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "SubscriptionOfferCodeOneTimeUseCodeUpdateRequest": {
+        "type": "object",
+        "title": "SubscriptionOfferCodeOneTimeUseCodeUpdateRequest",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "subscriptionOfferCodeOneTimeUseCodes"
+                ]
+              },
+              "id": {
+                "type": "string"
+              },
+              "attributes": {
+                "type": "object",
+                "properties": {
+                  "active": {
+                    "type": "boolean",
+                    "nullable": true
+                  }
+                }
+              }
+            },
+            "required": [
+              "id",
+              "type"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "SubscriptionOfferCodePriceInlineCreate": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "subscriptionOfferCodePrices"
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "relationships": {
+            "type": "object",
+            "properties": {
+              "territory": {
+                "type": "object",
+                "properties": {
+                  "data": {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": [
+                          "territories"
+                        ]
+                      },
+                      "id": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "type"
+                    ]
+                  }
+                }
+              },
+              "subscriptionPricePoint": {
+                "type": "object",
+                "properties": {
+                  "data": {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": [
+                          "subscriptionPricePoints"
+                        ]
+                      },
+                      "id": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "type"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "SubscriptionOfferCodeUpdateRequest": {
+        "type": "object",
+        "title": "SubscriptionOfferCodeUpdateRequest",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "subscriptionOfferCodes"
+                ]
+              },
+              "id": {
+                "type": "string"
+              },
+              "attributes": {
+                "type": "object",
+                "properties": {
+                  "active": {
+                    "type": "boolean",
+                    "nullable": true
+                  }
+                }
+              }
+            },
+            "required": [
+              "id",
+              "type"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "SubscriptionOfferDuration": {
+        "type": "string",
+        "enum": [
+          "THREE_DAYS",
+          "ONE_WEEK",
+          "TWO_WEEKS",
+          "ONE_MONTH",
+          "TWO_MONTHS",
+          "THREE_MONTHS",
+          "SIX_MONTHS",
+          "ONE_YEAR"
+        ]
+      },
+      "SubscriptionOfferEligibility": {
+        "type": "string",
+        "enum": [
+          "STACK_WITH_INTRO_OFFERS",
+          "REPLACE_INTRO_OFFERS"
+        ]
+      },
+      "SubscriptionOfferMode": {
+        "type": "string",
+        "enum": [
+          "PAY_AS_YOU_GO",
+          "PAY_UP_FRONT",
+          "FREE_TRIAL"
+        ]
+      },
+      "SubscriptionPlanAvailabilityAvailableTerritoriesLinkagesRequest": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "territories"
+                  ]
+                },
+                "id": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "type"
+              ]
+            }
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "SubscriptionPlanAvailabilityCreateRequest": {
+        "type": "object",
+        "title": "SubscriptionPlanAvailabilityCreateRequest",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "subscriptionPlanAvailabilities"
+                ]
+              },
+              "attributes": {
+                "type": "object",
+                "properties": {
+                  "availableInNewTerritories": {
+                    "type": "boolean",
+                    "nullable": true
+                  },
+                  "planType": {
+                    "$ref": "#/components/schemas/SubscriptionPlanType"
+                  }
+                },
+                "required": [
+                  "planType"
+                ]
+              },
+              "relationships": {
+                "type": "object",
+                "properties": {
+                  "availableTerritories": {
+                    "type": "object",
+                    "properties": {
+                      "data": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "enum": [
+                                "territories"
+                              ]
+                            },
+                            "id": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "type"
+                          ]
+                        }
+                      }
+                    },
+                    "required": [
+                      "data"
+                    ]
+                  },
+                  "subscription": {
+                    "type": "object",
+                    "properties": {
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string",
+                            "enum": [
+                              "subscriptions"
+                            ]
+                          },
+                          "id": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "type"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "data"
+                    ]
+                  }
+                },
+                "required": [
+                  "availableTerritories",
+                  "subscription"
+                ]
+              }
+            },
+            "required": [
+              "relationships",
+              "attributes",
+              "type"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "SubscriptionPlanAvailabilityUpdateRequest": {
+        "type": "object",
+        "title": "SubscriptionPlanAvailabilityUpdateRequest",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "subscriptionPlanAvailabilities"
+                ]
+              },
+              "id": {
+                "type": "string"
+              },
+              "attributes": {
+                "type": "object",
+                "properties": {
+                  "availableInNewTerritories": {
+                    "type": "boolean",
+                    "nullable": true
+                  }
+                }
+              },
+              "relationships": {
+                "type": "object",
+                "properties": {
+                  "availableTerritories": {
+                    "type": "object",
+                    "properties": {
+                      "data": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "enum": [
+                                "territories"
+                              ]
+                            },
+                            "id": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "type"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "required": [
+              "id",
+              "type"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "SubscriptionPlanType": {
+        "type": "string",
+        "enum": [
+          "MONTHLY",
+          "UPFRONT"
+        ]
+      },
+      "SubscriptionPriceCreateRequest": {
+        "type": "object",
+        "title": "SubscriptionPriceCreateRequest",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "subscriptionPrices"
+                ]
+              },
+              "attributes": {
+                "type": "object",
+                "properties": {
+                  "startDate": {
+                    "type": "string",
+                    "format": "date",
+                    "nullable": true
+                  },
+                  "preserveCurrentPrice": {
+                    "type": "boolean",
+                    "nullable": true
+                  },
+                  "planType": {
+                    "nullable": true,
+                    "$ref": "#/components/schemas/SubscriptionPlanType"
+                  }
+                }
+              },
+              "relationships": {
+                "type": "object",
+                "properties": {
+                  "subscription": {
+                    "type": "object",
+                    "properties": {
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string",
+                            "enum": [
+                              "subscriptions"
+                            ]
+                          },
+                          "id": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "type"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "data"
+                    ]
+                  },
+                  "territory": {
+                    "type": "object",
+                    "properties": {
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string",
+                            "enum": [
+                              "territories"
+                            ]
+                          },
+                          "id": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "type"
+                        ]
+                      }
+                    }
+                  },
+                  "subscriptionPricePoint": {
+                    "type": "object",
+                    "properties": {
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string",
+                            "enum": [
+                              "subscriptionPricePoints"
+                            ]
+                          },
+                          "id": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "type"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "data"
+                    ]
+                  }
+                },
+                "required": [
+                  "subscription",
+                  "subscriptionPricePoint"
+                ]
+              }
+            },
+            "required": [
+              "relationships",
+              "type"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "SubscriptionPriceInlineCreate": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "subscriptionPrices"
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "attributes": {
+            "type": "object",
+            "properties": {
+              "startDate": {
+                "type": "string",
+                "format": "date",
+                "nullable": true
+              },
+              "preserveCurrentPrice": {
+                "type": "boolean",
+                "nullable": true
+              },
+              "planType": {
+                "nullable": true,
+                "$ref": "#/components/schemas/SubscriptionPlanType"
+              }
+            }
+          },
+          "relationships": {
+            "type": "object",
+            "properties": {
+              "subscription": {
+                "type": "object",
+                "properties": {
+                  "data": {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": [
+                          "subscriptions"
+                        ]
+                      },
+                      "id": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "type"
+                    ]
+                  }
+                }
+              },
+              "territory": {
+                "type": "object",
+                "properties": {
+                  "data": {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": [
+                          "territories"
+                        ]
+                      },
+                      "id": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "type"
+                    ]
+                  }
+                }
+              },
+              "subscriptionPricePoint": {
+                "type": "object",
+                "properties": {
+                  "data": {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": [
+                          "subscriptionPricePoints"
+                        ]
+                      },
+                      "id": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "type"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "SubscriptionPricePointInlineCreate": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "subscriptionPricePoints"
+            ]
+          },
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "SubscriptionPricesLinkagesRequest": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "subscriptionPrices"
+                  ]
+                },
+                "id": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "type"
+              ]
+            }
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "SubscriptionPromotionalOfferCreateRequest": {
+        "type": "object",
+        "title": "SubscriptionPromotionalOfferCreateRequest",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "subscriptionPromotionalOffers"
+                ]
+              },
+              "attributes": {
+                "type": "object",
+                "properties": {
+                  "duration": {
+                    "$ref": "#/components/schemas/SubscriptionOfferDuration"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "numberOfPeriods": {
+                    "type": "integer"
+                  },
+                  "offerCode": {
+                    "type": "string"
+                  },
+                  "offerMode": {
+                    "$ref": "#/components/schemas/SubscriptionOfferMode"
+                  },
+                  "targetSubscriptionPlanType": {
+                    "nullable": true,
+                    "$ref": "#/components/schemas/SubscriptionPlanType"
+                  }
+                },
+                "required": [
+                  "duration",
+                  "offerCode",
+                  "name",
+                  "numberOfPeriods",
+                  "offerMode"
+                ]
+              },
+              "relationships": {
+                "type": "object",
+                "properties": {
+                  "subscription": {
+                    "type": "object",
+                    "properties": {
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string",
+                            "enum": [
+                              "subscriptions"
+                            ]
+                          },
+                          "id": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "type"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "data"
+                    ]
+                  },
+                  "prices": {
+                    "type": "object",
+                    "properties": {
+                      "data": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "enum": [
+                                "subscriptionPromotionalOfferPrices"
+                              ]
+                            },
+                            "id": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "type"
+                          ]
+                        }
+                      }
+                    },
+                    "required": [
+                      "data"
+                    ]
+                  }
+                },
+                "required": [
+                  "subscription",
+                  "prices"
+                ]
+              }
+            },
+            "required": [
+              "relationships",
+              "attributes",
+              "type"
+            ]
+          },
+          "included": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SubscriptionPromotionalOfferPriceInlineCreate"
+            }
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "SubscriptionPromotionalOfferInlineCreate": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "subscriptionPromotionalOffers"
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "attributes": {
+            "type": "object",
+            "properties": {
+              "duration": {
+                "$ref": "#/components/schemas/SubscriptionOfferDuration"
+              },
+              "name": {
+                "type": "string"
+              },
+              "numberOfPeriods": {
+                "type": "integer"
+              },
+              "offerCode": {
+                "type": "string"
+              },
+              "offerMode": {
+                "$ref": "#/components/schemas/SubscriptionOfferMode"
+              },
+              "targetSubscriptionPlanType": {
+                "nullable": true,
+                "$ref": "#/components/schemas/SubscriptionPlanType"
+              }
+            },
+            "required": [
+              "duration",
+              "offerCode",
+              "name",
+              "numberOfPeriods",
+              "offerMode"
+            ]
+          },
+          "relationships": {
+            "type": "object",
+            "properties": {
+              "subscription": {
+                "type": "object",
+                "properties": {
+                  "data": {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": [
+                          "subscriptions"
+                        ]
+                      },
+                      "id": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "type"
+                    ]
+                  }
+                }
+              },
+              "prices": {
+                "type": "object",
+                "properties": {
+                  "data": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "type": {
+                          "type": "string",
+                          "enum": [
+                            "subscriptionPromotionalOfferPrices"
+                          ]
+                        },
+                        "id": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "type"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": [
+          "attributes",
+          "type"
+        ]
+      },
+      "SubscriptionPromotionalOfferPriceInlineCreate": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "subscriptionPromotionalOfferPrices"
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "relationships": {
+            "type": "object",
+            "properties": {
+              "territory": {
+                "type": "object",
+                "properties": {
+                  "data": {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": [
+                          "territories"
+                        ]
+                      },
+                      "id": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "type"
+                    ]
+                  }
+                }
+              },
+              "subscriptionPricePoint": {
+                "type": "object",
+                "properties": {
+                  "data": {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": [
+                          "subscriptionPricePoints"
+                        ]
+                      },
+                      "id": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "type"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "SubscriptionPromotionalOfferUpdateRequest": {
+        "type": "object",
+        "title": "SubscriptionPromotionalOfferUpdateRequest",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "subscriptionPromotionalOffers"
+                ]
+              },
+              "id": {
+                "type": "string"
+              },
+              "relationships": {
+                "type": "object",
+                "properties": {
+                  "prices": {
+                    "type": "object",
+                    "properties": {
+                      "data": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "enum": [
+                                "subscriptionPromotionalOfferPrices"
+                              ]
+                            },
+                            "id": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "type"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "required": [
+              "id",
+              "type"
+            ]
+          },
+          "included": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SubscriptionPromotionalOfferPriceInlineCreate"
+            }
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "SubscriptionSubmissionCreateRequest": {
+        "type": "object",
+        "title": "SubscriptionSubmissionCreateRequest",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "subscriptionSubmissions"
+                ]
+              },
+              "relationships": {
+                "type": "object",
+                "properties": {
+                  "subscription": {
+                    "type": "object",
+                    "properties": {
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string",
+                            "enum": [
+                              "subscriptions"
+                            ]
+                          },
+                          "id": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "type"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "data"
+                    ]
+                  }
+                },
+                "required": [
+                  "subscription"
+                ]
+              }
+            },
+            "required": [
+              "relationships",
+              "type"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "SubscriptionUpdateRequest": {
+        "type": "object",
+        "title": "SubscriptionUpdateRequest",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "subscriptions"
+                ]
+              },
+              "id": {
+                "type": "string"
+              },
+              "attributes": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "familySharable": {
+                    "type": "boolean",
+                    "nullable": true
+                  },
+                  "subscriptionPeriod": {
+                    "type": "string",
+                    "nullable": true,
+                    "enum": [
+                      "ONE_WEEK",
+                      "ONE_MONTH",
+                      "TWO_MONTHS",
+                      "THREE_MONTHS",
+                      "SIX_MONTHS",
+                      "ONE_YEAR"
+                    ]
+                  },
+                  "reviewNote": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "groupLevel": {
+                    "type": "integer",
+                    "nullable": true
+                  },
+                  "multiSeatStatus": {
+                    "type": "string",
+                    "nullable": true,
+                    "enum": [
+                      "ENABLED",
+                      "DISABLED"
+                    ]
+                  },
+                  "marketSettings": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "APPLE_SCHOOL",
+                        "APP_STORE",
+                        "APPLE_BUSINESS"
+                      ]
+                    },
+                    "nullable": true
+                  }
+                }
+              },
+              "relationships": {
+                "type": "object",
+                "properties": {
+                  "introductoryOffers": {
+                    "type": "object",
+                    "properties": {
+                      "data": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "enum": [
+                                "subscriptionIntroductoryOffers"
+                              ]
+                            },
+                            "id": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "type"
+                          ]
+                        }
+                      }
+                    }
+                  },
+                  "promotionalOffers": {
+                    "type": "object",
+                    "properties": {
+                      "data": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "enum": [
+                                "subscriptionPromotionalOffers"
+                              ]
+                            },
+                            "id": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "type"
+                          ]
+                        }
+                      }
+                    }
+                  },
+                  "prices": {
+                    "type": "object",
+                    "properties": {
+                      "data": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "enum": [
+                                "subscriptionPrices"
+                              ]
+                            },
+                            "id": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "type"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "required": [
+              "id",
+              "type"
+            ]
+          },
+          "included": {
+            "type": "array",
+            "items": {
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/SubscriptionPromotionalOfferInlineCreate"
+                },
+                {
+                  "$ref": "#/components/schemas/SubscriptionPriceInlineCreate"
+                },
+                {
+                  "$ref": "#/components/schemas/SubscriptionIntroductoryOfferInlineCreate"
+                }
+              ]
+            }
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "SubscriptionVersionCreateRequest": {
+        "type": "object",
+        "title": "SubscriptionVersionCreateRequest",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "subscriptionVersions"
+                ]
+              },
+              "relationships": {
+                "type": "object",
+                "properties": {
+                  "subscription": {
+                    "type": "object",
+                    "properties": {
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string",
+                            "enum": [
+                              "subscriptions"
+                            ]
+                          },
+                          "id": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "type"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "data"
+                    ]
+                  }
+                },
+                "required": [
+                  "subscription"
+                ]
+              }
+            },
+            "required": [
+              "relationships",
+              "type"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      }
+    }
+  }
+}

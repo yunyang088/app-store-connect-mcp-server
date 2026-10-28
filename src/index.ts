@@ -9,6 +9,7 @@ import {
   McpError
 } from "@modelcontextprotocol/sdk/types.js";
 import axios from 'axios';
+import { subscriptionTools, validateSubscriptionToolArguments } from './tools/subscriptions.js';
 
 import { AppStoreConnectConfig } from './types/index.js';
 import { AppStoreConnectClient } from './services/index.js';
@@ -18,13 +19,13 @@ import {
   BundleHandlers, 
   DeviceHandlers, 
   UserHandlers, 
-  AnalyticsHandlers,
   XcodeHandlers,
   LocalizationHandlers,
   ScreenshotHandlers,
   AssetLibraryHandlers,
   InAppPurchaseHandlers,
-  ListingHandlers
+  ListingHandlers,
+  SubscriptionHandlers
 } from './handlers/index.js';
 
 const ASSET_PLACEMENT_TYPES = [
@@ -69,7 +70,6 @@ const config: AppStoreConnectConfig = {
   keyId: process.env.APP_STORE_CONNECT_KEY_ID!,
   issuerId: process.env.APP_STORE_CONNECT_ISSUER_ID!,
   privateKeyPath: process.env.APP_STORE_CONNECT_P8_PATH!,
-  vendorNumber: process.env.APP_STORE_CONNECT_VENDOR_NUMBER, // Optional for sales/finance reports
 };
 
 class AppStoreConnectServer {
@@ -80,18 +80,18 @@ class AppStoreConnectServer {
   private bundleHandlers: BundleHandlers;
   private deviceHandlers: DeviceHandlers;
   private userHandlers: UserHandlers;
-  private analyticsHandlers: AnalyticsHandlers;
   private xcodeHandlers: XcodeHandlers;
   private localizationHandlers: LocalizationHandlers;
   private screenshotHandlers: ScreenshotHandlers;
   private assetLibraryHandlers: AssetLibraryHandlers;
   private inAppPurchaseHandlers: InAppPurchaseHandlers;
   private listingHandlers: ListingHandlers;
+  private subscriptionHandlers: SubscriptionHandlers;
 
   constructor() {
     this.server = new Server({
       name: "appstore-connect-server",
-      version: "1.3.1"
+      version: "1.5.0"
     }, {
       capabilities: {
         tools: {}
@@ -104,19 +104,20 @@ class AppStoreConnectServer {
     this.bundleHandlers = new BundleHandlers(this.client);
     this.deviceHandlers = new DeviceHandlers(this.client);
     this.userHandlers = new UserHandlers(this.client);
-    this.analyticsHandlers = new AnalyticsHandlers(this.client, config);
     this.xcodeHandlers = new XcodeHandlers();
     this.localizationHandlers = new LocalizationHandlers(this.client);
     this.screenshotHandlers = new ScreenshotHandlers(this.client);
     this.assetLibraryHandlers = new AssetLibraryHandlers(this.client);
     this.inAppPurchaseHandlers = new InAppPurchaseHandlers(this.client);
     this.listingHandlers = new ListingHandlers(this.client);
+    this.subscriptionHandlers = new SubscriptionHandlers(this.client);
 
     this.setupHandlers();
   }
 
   private buildToolsList() {
     const baseTools = [
+        ...subscriptionTools.map(({ handler, ...definition }) => definition),
         // App Management Tools
         {
           name: "list_apps",
@@ -249,7 +250,7 @@ class AppStoreConnectServer {
             properties: {
               appId: {
                 type: "string",
-                description: "The ID of the app to get feedback for (e.g., '6747745091')"
+                description: "The ID of the app to get feedback for (e.g., '1234567890')"
               },
               bundleId: {
                 type: "string",
@@ -1197,6 +1198,47 @@ class AppStoreConnectServer {
           }
         },
         {
+          name: "list_builds",
+          description: "List uploaded builds of an app, newest first, with processing state (PROCESSING/FAILED/INVALID/VALID) and export compliance. Filter by build number (CFBundleVersion) and/or version string (CFBundleShortVersionString). Use the returned id with set_app_store_version_build once processingState is VALID.",
+          inputSchema: {
+            type: "object",
+            properties: {
+              appId: { type: "string", description: "The ID of the app" },
+              buildNumber: { type: "string", description: "Build number / CFBundleVersion, e.g. '13586' (optional)" },
+              versionString: { type: "string", description: "Version / CFBundleShortVersionString, e.g. '12.35.2' (optional)" },
+              processingState: { type: "string", enum: ["PROCESSING", "FAILED", "INVALID", "VALID"], description: "Filter by processing state (optional)" },
+              limit: { type: "number", description: "Maximum number of builds to return (default: 10)", minimum: 1, maximum: 200 }
+            },
+            required: ["appId"]
+          }
+        },
+        {
+          name: "update_build",
+          description: "Update a build: set export compliance (usesNonExemptEncryption, needed before submission when the Info.plist lacks ITSAppUsesNonExemptEncryption) or expire it",
+          inputSchema: {
+            type: "object",
+            properties: {
+              buildId: { type: "string", description: "The ID of the build" },
+              usesNonExemptEncryption: { type: "boolean", description: "Whether the build uses non-exempt encryption (optional)" },
+              expired: { type: "boolean", description: "Set true to expire the build (optional)" }
+            },
+            required: ["buildId"]
+          }
+        },
+        {
+          name: "submit_app_store_version_for_review",
+          description: "Submit an app store version for App Review (reviewSubmissions API): reuses the app's open READY_FOR_REVIEW submission or creates one, adds the version, then submits. The version needs a VALID build attached and complete metadata. This is irreversible from here; cancel in App Store Connect if needed.",
+          inputSchema: {
+            type: "object",
+            properties: {
+              appId: { type: "string", description: "The ID of the app" },
+              appStoreVersionId: { type: "string", description: "The ID of the app store version to submit" },
+              platform: { type: "string", enum: ["IOS", "MAC_OS", "TV_OS", "VISION_OS"], description: "Platform (default: IOS)" }
+            },
+            required: ["appId", "appStoreVersionId"]
+          }
+        },
+        {
           name: "list_app_price_points",
           description: "List the app's price points in one territory (id + customerPrice + proceeds). customerPrice '0' finds the free price point.",
           inputSchema: {
@@ -1560,139 +1602,6 @@ class AppStoreConnectServer {
           }
         },
 
-        // Analytics & Reports Tools
-        {
-          name: "create_analytics_report_request",
-          description: "Create a new analytics report request for an app",
-          inputSchema: {
-            type: "object",
-            properties: {
-              appId: {
-                type: "string",
-                description: "The ID of the app to generate analytics reports for"
-              },
-              accessType: {
-                type: "string",
-                enum: ["ONGOING", "ONE_TIME_SNAPSHOT"],
-                description: "Access type for the analytics report (ONGOING for daily data, ONE_TIME_SNAPSHOT for historical data)",
-                default: "ONE_TIME_SNAPSHOT"
-              }
-            },
-            required: ["appId"]
-          }
-        },
-        {
-          name: "list_analytics_reports",
-          description: "Get available analytics reports for a specific report request",
-          inputSchema: {
-            type: "object",
-            properties: {
-              reportRequestId: {
-                type: "string",
-                description: "The ID of the analytics report request"
-              },
-              limit: {
-                type: "number",
-                description: "Maximum number of reports to return (default: 100)",
-                minimum: 1,
-                maximum: 200
-              },
-              filter: {
-                type: "object",
-                properties: {
-                  category: {
-                    type: "string",
-                    enum: ["APP_STORE_ENGAGEMENT", "COMMERCE", "APP_USAGE", "FRAMEWORK_USAGE", "PERFORMANCE"],
-                    description: "Filter by report category"
-                  }
-                }
-              }
-            },
-            required: ["reportRequestId"]
-          }
-        },
-        {
-          name: "list_analytics_report_requests",
-          description: "List existing analytics report requests for an app (check before creating; only one ONGOING request is allowed per app)",
-          inputSchema: {
-            type: "object",
-            properties: {
-              appId: {
-                type: "string",
-                description: "The ID of the app"
-              }
-            },
-            required: ["appId"]
-          }
-        },
-        {
-          name: "list_analytics_report_instances",
-          description: "List generated instances (daily/weekly/monthly files) of an analytics report. Flow: request -> reports -> instances -> segments -> download",
-          inputSchema: {
-            type: "object",
-            properties: {
-              reportId: {
-                type: "string",
-                description: "The ID of the analytics report (from list_analytics_reports)"
-              },
-              granularity: {
-                type: "string",
-                enum: ["DAILY", "WEEKLY", "MONTHLY"],
-                description: "Filter by granularity"
-              },
-              processingDate: {
-                type: "string",
-                description: "Filter by processing date, YYYY-MM-DD"
-              },
-              limit: {
-                type: "number",
-                description: "Maximum number of instances to return (default: 100)",
-                minimum: 1,
-                maximum: 200
-              }
-            },
-            required: ["reportId"]
-          }
-        },
-        {
-          name: "list_analytics_report_segments",
-          description: "Get segments of an analytics report instance (contains download URLs)",
-          inputSchema: {
-            type: "object",
-            properties: {
-              instanceId: {
-                type: "string",
-                description: "The ID of the analytics report instance (from list_analytics_report_instances)"
-              },
-              limit: {
-                type: "number",
-                description: "Maximum number of segments to return (default: 100)",
-                minimum: 1,
-                maximum: 200
-              }
-            },
-            required: ["instanceId"]
-          }
-        },
-        {
-          name: "download_analytics_report_segment",
-          description: "Download an analytics report segment and return it as TSV text (gzip is decompressed)",
-          inputSchema: {
-            type: "object",
-            properties: {
-              segmentUrl: {
-                type: "string",
-                description: "The URL of the analytics report segment to download"
-              },
-              maxChars: {
-                type: "number",
-                description: "Truncate the returned text to this many characters (default: 50000)"
-              }
-            },
-            required: ["segmentUrl"]
-          }
-        },
-
         // Xcode Development Tools
         {
           name: "list_schemes",
@@ -1709,75 +1618,6 @@ class AppStoreConnectServer {
           }
         }
     ];
-
-    // Sales and Finance Report tools - only available if vendor number is configured
-    const paymentReportTools = [
-      {
-        name: "download_sales_report",
-        description: "Download sales and trends reports",
-        inputSchema: {
-          type: "object",
-          properties: {
-            vendorNumber: {
-              type: "string",
-              description: "Your vendor number from App Store Connect (optional if set as environment variable)",
-              default: config.vendorNumber
-            },
-            reportType: {
-              type: "string",
-              enum: ["SALES"],
-              description: "Type of report to download",
-              default: "SALES"
-            },
-            reportSubType: {
-              type: "string",
-              enum: ["SUMMARY", "DETAILED"],
-              description: "Sub-type of the report",
-              default: "SUMMARY"
-            },
-            frequency: {
-              type: "string",
-              enum: ["DAILY", "WEEKLY", "MONTHLY", "YEARLY"],
-              description: "Frequency of the report",
-              default: "MONTHLY"
-            },
-            reportDate: {
-              type: "string",
-              description: "Report date in YYYY-MM format (e.g., '2024-01')"
-            }
-          },
-          required: ["reportDate"]
-        }
-      },
-      {
-        name: "download_finance_report",
-        description: "Download finance reports for a specific region",
-        inputSchema: {
-          type: "object",
-          properties: {
-            vendorNumber: {
-              type: "string",
-              description: "Your vendor number from App Store Connect (optional if set as environment variable)",
-              default: config.vendorNumber
-            },
-            reportDate: {
-              type: "string",
-              description: "Report date in YYYY-MM format (e.g., '2024-01')"
-            },
-            regionCode: {
-              type: "string",
-              description: "Region code (e.g., 'Z1' for worldwide, 'WW' for Europe)"
-            }
-          },
-          required: ["reportDate", "regionCode"]
-        }
-      }
-    ];
-
-    // Only include payment report tools if vendor number is configured
-    if (config.vendorNumber) {
-      return [...baseTools, ...paymentReportTools];
-    }
 
     return baseTools;
   }
@@ -1803,6 +1643,12 @@ class AppStoreConnectServer {
           };
         };
         
+        const subscriptionTool = subscriptionTools.find(tool => tool.name === request.params.name);
+        if (subscriptionTool) {
+          validateSubscriptionToolArguments(request.params.name, args);
+          return formatResponse(await this.subscriptionHandlers[subscriptionTool.handler](args as never));
+        }
+
         switch (request.params.name) {
           // App Management
           case "list_apps":
@@ -1995,6 +1841,15 @@ class AppStoreConnectServer {
           case "set_app_store_version_build":
             return formatResponse(await this.listingHandlers.setAppStoreVersionBuild(args as any));
 
+          case "list_builds":
+            return formatResponse(await this.listingHandlers.listBuilds(args as any));
+
+          case "update_build":
+            return formatResponse(await this.listingHandlers.updateBuild(args as any));
+
+          case "submit_app_store_version_for_review":
+            return formatResponse(await this.listingHandlers.submitAppStoreVersionForReview(args as any));
+
           case "list_app_price_points":
             return formatResponse(await this.listingHandlers.listAppPricePoints(args as any));
 
@@ -2036,43 +1891,6 @@ class AppStoreConnectServer {
           // Users
           case "list_users":
             return formatResponse(await this.userHandlers.listUsers(args as any));
-
-          // Analytics & Reports
-          case "create_analytics_report_request":
-            return formatResponse(await this.analyticsHandlers.createAnalyticsReportRequest(args as any));
-          
-          case "list_analytics_reports":
-            return formatResponse(await this.analyticsHandlers.listAnalyticsReports(args as any));
-          
-          case "list_analytics_report_requests":
-            return formatResponse(await this.analyticsHandlers.listAnalyticsReportRequests(args as any));
-
-          case "list_analytics_report_instances":
-            return formatResponse(await this.analyticsHandlers.listAnalyticsReportInstances(args as any));
-
-          case "list_analytics_report_segments":
-            return formatResponse(await this.analyticsHandlers.listAnalyticsReportSegments(args as any));
-          
-          case "download_analytics_report_segment":
-            return formatResponse(await this.analyticsHandlers.downloadAnalyticsReportSegment(args as any));
-          
-          case "download_sales_report":
-            if (!config.vendorNumber) {
-              throw new McpError(
-                ErrorCode.MethodNotFound,
-                "Sales reports are not available. Please set APP_STORE_CONNECT_VENDOR_NUMBER environment variable."
-              );
-            }
-            return formatResponse(await this.analyticsHandlers.downloadSalesReport(args as any));
-          
-          case "download_finance_report":
-            if (!config.vendorNumber) {
-              throw new McpError(
-                ErrorCode.MethodNotFound,
-                "Finance reports are not available. Please set APP_STORE_CONNECT_VENDOR_NUMBER environment variable."
-              );
-            }
-            return formatResponse(await this.analyticsHandlers.downloadFinanceReport(args as any));
 
           // Xcode Development Tools
           case "list_schemes":
