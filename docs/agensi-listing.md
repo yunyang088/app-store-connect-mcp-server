@@ -40,13 +40,13 @@ App Store Connect Assistant
 
 ## Summary
 
-Ship App Store apps with your AI agent: metadata, screenshots, builds, TestFlight, in-app purchases, and auto-renewable subscriptions. Includes 121 MCP tools, a local server runtime, and practical workflows for pricing, offers, and review submission.
+Ship App Store apps with your AI agent: metadata, screenshots, builds, TestFlight, in-app purchases, and auto-renewable subscriptions. Includes 122 MCP tools, a local server runtime, and practical workflows for pricing, offers, build uploads, and review submission.
 
 ## Full description
 
 ### Ship your app from your AI agent
 
-Use your own App Store Connect account to prepare releases, manage store content, configure purchases and subscriptions, and work with TestFlight. This package combines a reusable agent skill, task-specific operating guidance, and the App Store Connect MCP server runtime. It includes 121 tools focused on shipping apps.
+Use your own App Store Connect account to prepare releases, manage store content, configure purchases and subscriptions, and work with TestFlight. This package combines a reusable agent skill, task-specific operating guidance, and the App Store Connect MCP server runtime. It includes 122 tools focused on shipping apps, including direct build upload.
 
 ### What you can do
 
@@ -69,11 +69,11 @@ Use your own App Store Connect account to prepare releases, manage store content
 
 ### Built for verifiable results
 
-The workflow separates an uploaded build from a valid build, build attachment, review submission, approval, and public release. It reads back changes where supported and reports pending processing and unsupported website steps instead of calling every successful request a completed release.
+The workflow separates an uploaded build from a valid build, build attachment, review submission, approval, and public release. The server uploads an existing signed `.ipa` or `.pkg` through Apple's Build Uploads API and returns as soon as Apple accepts the upload commit. Later build processing is checked explicitly with the build tools.
 
 ### Requirements and scope
 
-You need a local agent with SKILL.md and stdio MCP support, Node.js 22 or later, npm, and your own App Store Connect team API key with suitable permissions. No Apple credentials are included. The skill does not compile, sign, or upload app binaries, and it does not guarantee App Review approval. It covers the functions implemented by the bundled server, rather than every App Store Connect API endpoint. Device and user tools are read-only lists; redeemable offer code batches, win-back offers, and StoreKit promotional signature generation are not included.
+You need a local agent with SKILL.md and stdio MCP support, Node.js 22 or later, npm, and your own App Store Connect team API key with suitable permissions. No Apple credentials are included. The skill does not compile or sign app binaries. It can upload an existing signed `.ipa` or `.pkg` through the App Store Connect Build Uploads API, and it does not guarantee App Review approval. It covers the functions implemented by the bundled server, rather than every App Store Connect API endpoint. Device and user tools are read-only lists; redeemable offer code batches, win-back offers, and StoreKit promotional signature generation are not included.
 
 The underlying MCP server is MIT-licensed open-source software derived from Joshua Riley's project and maintained in this fork. This paid download packages the runtime with the App Store Connect skill and workflow references. The included software remains under its MIT terms. The purchase does not include an Apple membership, hosted MCP service, or a promise of ongoing support or updates.
 
@@ -85,7 +85,7 @@ Check whether the included App Store Connect MCP server starts and exposes its a
 
 ### Local package check
 
-The bundled App Store Connect MCP server started over stdio and completed an MCP connection. Tool discovery found 121 tools and reported server version 1.5.0. The 46 new subscription tools were checked against Apple API 4.5.1 request contracts, and 58 local tests passed.
+The bundled App Store Connect MCP server started over stdio and completed an MCP connection. Tool discovery found 122 tools and reported server version 1.6.0. The 46 subscription tools were checked against Apple API 4.5.1 request contracts, and 60 local tests passed. Build upload request and commit flows were checked locally with a fake App Store Connect client; the upload tool returns without polling asynchronous processing.
 
 | Workflow | Tool availability |
 | --- | --- |
@@ -134,7 +134,7 @@ Terminal and local file writes are needed to install dependencies in the selecte
 
 - Requires your own Apple account and App Store Connect team API key with suitable permissions.
 - Covers the implemented MCP tools; device and user lists are read-only. Offer code batches and win-back offers are not included.
-- Does not build, sign, or upload app binaries. Some agreements and initial in-app purchase steps require Apple's website.
+- Does not build or sign app binaries. `upload_build` uploads an existing signed `.ipa` or `.pkg` through Apple's Build Uploads API. Some agreements and initial in-app purchase steps require Apple's website.
 - Apple controls processing, review, and approval; results and processing times are not guaranteed.
 
 ## FAQ
@@ -143,9 +143,9 @@ Terminal and local file writes are needed to install dependencies in the selecte
 
 No. Configure your own Key ID, Issuer ID, and local `.p8` path in your MCP client. The server reads the key locally to sign API tokens. Do not upload your key to the marketplace or include it in support screenshots.
 
-### Does this upload my app binary or guarantee approval?
+### Does this build the app or guarantee approval?
 
-No. Build, sign, and upload your binary with your existing release tools. This package can inspect the processed build, attach it to a version, and submit the version when authorized. Apple controls review and approval.
+No. Build and sign the binary with your existing release tools. `upload_build` can upload the signed `.ipa` or `.pkg` and return as soon as Apple accepts the upload commit; use the build tools later to check processing. Apple controls review and approval.
 
 ### What does the paid package add if the MCP server is open source?
 
@@ -181,7 +181,7 @@ Executed locally on 2026-10-28:
 - Upstream and fork MIT notices are included. No `.p8` file, `.env` file, installed dependencies, or repository history is included.
 - Distribution dependency installation passed with `npm ci --omit=dev --ignore-scripts`.
 - Dependency fixes were applied within the existing version ranges to the distribution lock file only. The project's existing manifest and lock file were not changed by this task. The final production dependency audit reported 0 vulnerabilities at check time; this is not a complete security assessment.
-- The final runtime completed an MCP connection and tool discovery using its installed SDK: 121 tools, including 46 auto-renewable subscription tools. Deprecated vendor-number configuration does not re-enable removed reporting tools.
+- The final runtime completed an MCP connection and tool discovery using its installed SDK: 122 tools, including 46 auto-renewable subscription tools and direct build upload. Deprecated vendor-number configuration does not re-enable removed reporting tools.
 - Tool names used in the skill references match the discovered tools.
 - `git diff --check` passed. Pre-existing tracked and untracked work was preserved.
 - No live Apple account operations were run during package verification. The original Agensi listing was approved; the replacement package was saved and resubmitted for review.

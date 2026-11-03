@@ -45,7 +45,7 @@ claude mcp add app-store-connect \
 | --- | --- |
 | Apps | `list_apps`, `get_app_info` |
 | Versions | `create_app_store_version`, `list_app_store_versions`, `update_app_store_version`, `set_app_store_version_build` |
-| Builds & review submission | `list_builds`, `update_build`, `submit_app_store_version_for_review` |
+| Builds & review submission | `upload_build`, `list_builds`, `update_build`, `set_app_store_version_build`, `submit_app_store_version_for_review` |
 | Version localizations | `list_app_store_version_localizations`, `get_app_store_version_localization`, `create_app_store_version_localization`, `update_app_store_version_localization` |
 | App info localizations (name / subtitle) | `list_app_info_localizations`, `create_app_info_localization`, `update_app_info_localization` |
 | Screenshots | `list_app_screenshot_sets`, `create_app_screenshot_set`, `list_app_screenshots`, `upload_app_screenshot`, `delete_app_screenshot` |
@@ -72,6 +72,7 @@ claude mcp add app-store-connect \
 
 Notes:
 
+- `upload_build` uploads an existing signed `.ipa` or `.pkg` through Apple's Build Uploads API using the server's configured JWT. It does not build or sign the app. Supply the app ID, file path, platform, version string, and build number; it returns after Apple accepts the upload commit. Use `list_builds` later to check processing.
 - `upload_app_screenshot` handles the full reserve → upload → commit flow for a local PNG.
 - `create_app_screenshot_set` expects display types with the `APP_` prefix, e.g. `APP_IPHONE_67`.
 - Asset Library flow: `upload_asset_library_media` (reserve → upload → commit → wait for processing) → `create_asset_placement` on a version localization.

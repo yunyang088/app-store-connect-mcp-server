@@ -10,3 +10,4 @@ export { AssetLibraryHandlers } from './assets.js';
 export { InAppPurchaseHandlers } from './inAppPurchases.js';
 export { ListingHandlers } from './listing.js';
 export { SubscriptionHandlers } from './subscriptions.js';
+export { BuildUploadHandlers } from './buildUploads.js';

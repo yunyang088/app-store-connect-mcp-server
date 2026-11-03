@@ -25,7 +25,8 @@ import {
   AssetLibraryHandlers,
   InAppPurchaseHandlers,
   ListingHandlers,
-  SubscriptionHandlers
+  SubscriptionHandlers,
+  BuildUploadHandlers
 } from './handlers/index.js';
 
 const ASSET_PLACEMENT_TYPES = [
@@ -87,11 +88,12 @@ class AppStoreConnectServer {
   private inAppPurchaseHandlers: InAppPurchaseHandlers;
   private listingHandlers: ListingHandlers;
   private subscriptionHandlers: SubscriptionHandlers;
+  private buildUploadHandlers: BuildUploadHandlers;
 
   constructor() {
     this.server = new Server({
       name: "appstore-connect-server",
-      version: "1.5.0"
+      version: "1.6.0"
     }, {
       capabilities: {
         tools: {}
@@ -111,6 +113,7 @@ class AppStoreConnectServer {
     this.inAppPurchaseHandlers = new InAppPurchaseHandlers(this.client);
     this.listingHandlers = new ListingHandlers(this.client);
     this.subscriptionHandlers = new SubscriptionHandlers(this.client);
+    this.buildUploadHandlers = new BuildUploadHandlers(this.client);
 
     this.setupHandlers();
   }
@@ -1186,6 +1189,21 @@ class AppStoreConnectServer {
           }
         },
         {
+          name: "upload_build",
+          description: "Upload an existing .ipa or .pkg build to App Store Connect using the Build Uploads API. The server reads the local file and uses its configured App Store Connect JWT; it does not build or sign the app. Returns after Apple accepts the upload commit; use list_builds later to check processing.",
+          inputSchema: {
+            type: "object",
+            properties: {
+              appId: { type: "string", description: "The App Store Connect app ID" },
+              filePath: { type: "string", description: "Absolute path to the signed .ipa or .pkg file" },
+              cfBundleShortVersionString: { type: "string", description: "App version from CFBundleShortVersionString, for example 2.0.0" },
+              cfBundleVersion: { type: "string", description: "Build number from CFBundleVersion, for example 42" },
+              platform: { type: "string", enum: ["IOS", "MAC_OS", "TV_OS", "VISION_OS"], default: "IOS", description: "App Store Connect platform" }
+            },
+            required: ["appId", "filePath", "cfBundleShortVersionString", "cfBundleVersion"]
+          }
+        },
+        {
           name: "set_app_store_version_build",
           description: "Attach a processed build to an app store version",
           inputSchema: {
@@ -1840,6 +1858,9 @@ class AppStoreConnectServer {
 
           case "set_app_store_version_build":
             return formatResponse(await this.listingHandlers.setAppStoreVersionBuild(args as any));
+
+          case "upload_build":
+            return formatResponse(await this.buildUploadHandlers.uploadBuild(args as any));
 
           case "list_builds":
             return formatResponse(await this.listingHandlers.listBuilds(args as any));

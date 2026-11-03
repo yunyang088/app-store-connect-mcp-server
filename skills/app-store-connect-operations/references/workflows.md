@@ -4,6 +4,13 @@ Use the connected tool schemas for exact arguments. Examples below show tool arg
 
 ## Release readiness and submission
 
+### Build upload
+
+1. Build and sign the `.ipa` or `.pkg` with the project's existing Xcode or CI workflow.
+2. Call `upload_build` with the target `appId`, absolute `filePath`, `platform`, `cfBundleShortVersionString`, and `cfBundleVersion`. The server uses its configured App Store Connect JWT and never asks the agent to read or transmit the `.p8` file.
+3. `upload_build` returns after Apple accepts the upload commit. It does not poll asynchronous processing. Use `list_builds` later to check whether the build is `VALID`, `PROCESSING`, `INVALID`, or `FAILED`.
+4. If the returned build later reaches `VALID`, use `set_app_store_version_build` to attach it to a store version. Set export compliance with `update_build` when required.
+
 1. Resolve the app and target version. List its localizations, review detail, age rating, categories, price schedule, and availability as relevant to the requested release. A missing optional field is not automatically a release blocker.
 2. Call `list_builds` with `appId` and the requested `versionString` or `buildNumber`. Select an unexpired build whose `processingState` is `VALID`. This tool returns a limited result set; increase `limit` or narrow the filters if the target is absent. Do not infer absence from the default ten results.
 3. Compare the selected build, current metadata, screenshots, review contact, demo account requirements, and requested release type with the user's intent. The API does not provide a complete website submission validator. Mark website-only checks as unverified until checked.

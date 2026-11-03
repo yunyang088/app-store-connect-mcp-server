@@ -29,12 +29,12 @@ Requests to inspect, audit, or draft authorize inspection and drafting. A reques
 
 Read only the relevant section of [references/workflows.md](references/workflows.md):
 
-- **Release readiness and submission:** inspect the release, select a processed build, check requirements, and submit when requested.
+- **Build upload and release submission:** upload an existing signed build, check processing when needed, select a valid build, check requirements, and submit when requested.
 - **Localized metadata:** distinguish app name/subtitle from version description, keywords, and release notes.
 - **Screenshots and creative assets:** upload local files, check processing, and verify their final placement.
 - **Purchases, price, and availability:** resolve price points and preserve territory and schedule intent.
 - **Auto-renewable subscriptions:** read [references/subscriptions.md](references/subscriptions.md) for groups, versioned localizations, periods, prices, plan availability, offers, review screenshots, grace periods, and submission.
-- **TestFlight:** resolve tester groups and inspect beta feedback.
+- **TestFlight:** upload an existing build, resolve tester groups, and inspect beta feedback.
 - **Developer resources and account lists:** inspect or create bundle IDs, manage their capabilities, list devices and users, or inspect local Xcode schemes.
 
 ## Verify and report
@@ -49,7 +49,7 @@ Report the target account or resource, completed actions, observed states, and r
 
 ## Boundaries
 
-- The server does not compile, sign, or upload an app binary. Use the project's existing build and upload workflow, then locate the build through `list_builds`.
+- The server does not compile or sign an app binary. `upload_build` uploads an existing signed `.ipa` or `.pkg` through Apple's Build Uploads API; the configured App Store Connect JWT remains inside the server.
 - Do not infer encryption declarations, age ratings, privacy answers, review credentials, or legal agreements from defaults. Use facts supplied by the user or project evidence.
 - The tools do not cover every App Store Connect website action. Report unsupported requirements and the exact website step that remains.
 - The first in-app purchase may require submission with an app version through the website; there is no dedicated in-app purchase submission tool in this server.

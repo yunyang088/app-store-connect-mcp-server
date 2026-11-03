@@ -106,10 +106,12 @@ export interface AppScreenshotUploadOperation {
   url: string;
   length: number;
   offset: number;
-  requestHeaders: Array<{
+  requestHeaders?: Array<{
     name: string;
     value: string;
   }>;
+  partNumber?: number;
+  entityTag?: string;
 }
 
 export interface AppScreenshot {
