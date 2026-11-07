@@ -93,7 +93,7 @@ class AppStoreConnectServer {
   constructor() {
     this.server = new Server({
       name: "appstore-connect-server",
-      version: "1.6.0"
+      version: "1.6.1"
     }, {
       capabilities: {
         tools: {}
@@ -607,13 +607,21 @@ class AppStoreConnectServer {
         },
         {
           name: "update_app_info_localization",
-          description: "Update a specific field in an app info localization (localized app name/subtitle)",
+          description: "Update a field in an app info localization. Provide appId and locale to resolve the editable app info used by a pending version, or provide appInfoLocalizationId directly.",
           inputSchema: {
             type: "object",
             properties: {
               appInfoLocalizationId: {
                 type: "string",
-                description: "The ID of the app info localization to update"
+                description: "The ID of the app info localization to update (optional if appId and locale are provided)"
+              },
+              appId: {
+                type: "string",
+                description: "The ID of the app; resolves the editable app info automatically (optional if appInfoLocalizationId is provided)"
+              },
+              locale: {
+                type: "string",
+                description: "The locale to update when appId is provided, for example en-US or zh-Hans"
               },
               field: {
                 type: "string",
@@ -625,7 +633,7 @@ class AppStoreConnectServer {
                 description: "The new value for the field"
               }
             },
-            required: ["appInfoLocalizationId", "field", "value"]
+            required: ["field", "value"]
           }
         },
 

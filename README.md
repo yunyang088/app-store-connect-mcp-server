@@ -73,6 +73,7 @@ claude mcp add app-store-connect \
 Notes:
 
 - `upload_build` uploads an existing signed `.ipa` or `.pkg` through Apple's Build Uploads API using the server's configured JWT. It does not build or sign the app. Supply the app ID, file path, platform, version string, and build number; it returns after Apple accepts the upload commit. Use `list_builds` later to check processing.
+- For app name and subtitle updates, `update_app_info_localization` accepts `appId` + `locale` and resolves the editable app info used by a pending version. This avoids accidentally updating the live read-only localization.
 - `upload_app_screenshot` handles the full reserve → upload → commit flow for a local PNG.
 - `create_app_screenshot_set` expects display types with the `APP_` prefix, e.g. `APP_IPHONE_67`.
 - Asset Library flow: `upload_asset_library_media` (reserve → upload → commit → wait for processing) → `create_asset_placement` on a version localization.

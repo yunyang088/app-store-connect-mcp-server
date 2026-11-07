@@ -19,11 +19,20 @@ import { validateRequired, sanitizeLimit } from '../utils/index.js';
 
 const EDITABLE_APP_INFO_STATES = [
   'PREPARE_FOR_SUBMISSION',
+  'READY_FOR_REVIEW',
   'DEVELOPER_REJECTED',
   'REJECTED',
   'METADATA_REJECTED',
   'WAITING_FOR_REVIEW'
 ];
+
+const READ_ONLY_APP_INFO_STATES = new Set([
+  'READY_FOR_DISTRIBUTION',
+  'PENDING_DEVELOPER_RELEASE',
+  'PROCESSING_FOR_DISTRIBUTION',
+  'PENDING_APPLE_RELEASE',
+  'ACCEPTED'
+]);
 
 // 有新版本在准备时会同时存在两份 app info：线上那份（READY_FOR_DISTRIBUTION）只读，
 // 名称/副标题/分类/年龄分级只能改可编辑那份，所以优先取可编辑状态，其次才是任意非 REPLACED
@@ -35,8 +44,8 @@ export async function resolveEditableAppInfoId(client: AppStoreConnectClient, ap
 
   const info =
     infos.data.find(i => EDITABLE_APP_INFO_STATES.includes(i.attributes.state ?? '')) ||
-    infos.data.find(i => i.attributes.state !== 'REPLACED') ||
-    infos.data[0];
+    infos.data.find(i => !READ_ONLY_APP_INFO_STATES.has(i.attributes.state ?? '') && i.attributes.state !== 'REPLACED') ||
+    infos.data.find(i => !READ_ONLY_APP_INFO_STATES.has(i.attributes.state ?? ''));
   if (!info) {
     throw new Error(`No app info found for app ${appId}`);
   }
@@ -227,13 +236,39 @@ export class LocalizationHandlers {
   }
 
   async updateAppInfoLocalization(args: {
-    appInfoLocalizationId: string;
+    appInfoLocalizationId?: string;
+    appId?: string;
+    locale?: string;
     field: AppInfoLocalizationField;
     value: string;
   }): Promise<AppInfoLocalizationResponse> {
-    const { appInfoLocalizationId, field, value } = args;
+    const { field, value } = args;
     
-    validateRequired(args, ['appInfoLocalizationId', 'field', 'value']);
+    validateRequired(args, ['field', 'value']);
+
+    // A localization ID from the live app info becomes read-only when a new
+    // version creates an editable app info copy. Resolve appId + locale against
+    // that copy so the MCP path matches the App Store Connect web workflow.
+    let appInfoLocalizationId = args.appInfoLocalizationId;
+    if (args.appId) {
+      if (!args.locale) {
+        throw new Error('locale is required when appId is provided');
+      }
+      const editableAppInfoId = await resolveEditableAppInfoId(this.client, args.appId);
+      const localizations = await this.client.get<ListAppInfoLocalizationsResponse>(
+        `/appInfos/${editableAppInfoId}/appInfoLocalizations`,
+        { limit: sanitizeLimit(200) }
+      );
+      appInfoLocalizationId = localizations.data.find(
+        localization => localization.attributes.locale === args.locale
+      )?.id;
+      if (!appInfoLocalizationId) {
+        throw new Error(`No ${args.locale} app info localization found in editable app info ${editableAppInfoId}; create it first`);
+      }
+    }
+    if (!appInfoLocalizationId) {
+      throw new Error('Either appInfoLocalizationId, or appId and locale, is required');
+    }
     
     // Validate field
     const validFields: AppInfoLocalizationField[] = [

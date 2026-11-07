@@ -39,7 +39,7 @@ Two resource families hold different fields:
 | App info localization | Name, subtitle, privacy links | `list_app_info_localizations`, `create_app_info_localization`, `update_app_info_localization` |
 | Version localization | Description, keywords, promotional text, support/marketing links, release notes | `list_app_store_version_localizations`, `get_app_store_version_localization`, `create_app_store_version_localization`, `update_app_store_version_localization` |
 
-For app info tools, supplying `appId` lets the server resolve the editable app info. A live app and a draft release can have different app info IDs. Read the returned target before a write; do not force an ID from the live version into an edit.
+For app info tools, supplying `appId` lets the server resolve the editable app info. A live app and a draft release can have different app info IDs. For `update_app_info_localization`, supply `appId` and `locale` when possible; the server resolves the localization inside the editable app info. A direct `appInfoLocalizationId` remains supported for callers that already resolved the correct draft resource.
 
 For existing version localizations, the update tool changes one `field` and `value` per call. Read back the same localization ID after the requested edits. Preserve locale identifiers returned by Apple, such as `zh-Hans`; do not replace them with internal translation keys such as `zh`.
 

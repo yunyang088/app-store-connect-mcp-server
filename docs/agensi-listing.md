@@ -85,7 +85,7 @@ Check whether the included App Store Connect MCP server starts and exposes its a
 
 ### Local package check
 
-The bundled App Store Connect MCP server started over stdio and completed an MCP connection. Tool discovery found 122 tools and reported server version 1.6.0. The 46 subscription tools were checked against Apple API 4.5.1 request contracts, and 60 local tests passed. Build upload request and commit flows were checked locally with a fake App Store Connect client; the upload tool returns without polling asynchronous processing.
+The bundled App Store Connect MCP server started over stdio and completed an MCP connection. Tool discovery found 122 tools and reported server version 1.6.1. The 46 subscription tools were checked against Apple API 4.5.1 request contracts, and 62 local tests passed. Build upload request and commit flows were checked locally with a fake App Store Connect client; the upload tool returns without polling asynchronous processing.
 
 | Workflow | Tool availability |
 | --- | --- |
