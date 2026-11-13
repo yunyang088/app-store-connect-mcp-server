@@ -46,17 +46,20 @@ claude mcp add app-store-connect \
 | Apps | `list_apps`, `get_app_info` |
 | Versions | `create_app_store_version`, `list_app_store_versions`, `update_app_store_version`, `set_app_store_version_build` |
 | Builds & review submission | `upload_build`, `list_builds`, `update_build`, `set_app_store_version_build`, `submit_app_store_version_for_review` |
+| Unified Review Submissions | `list_review_submissions`, `get_review_submission`, `list_review_submission_items`, `create_review_submission`, `add_review_submission_item`, `remove_review_submission_item`, `submit_review_submission` |
 | Version localizations | `list_app_store_version_localizations`, `get_app_store_version_localization`, `create_app_store_version_localization`, `update_app_store_version_localization` |
 | App info localizations (name / subtitle) | `list_app_info_localizations`, `create_app_info_localization`, `update_app_info_localization` |
 | Screenshots | `list_app_screenshot_sets`, `create_app_screenshot_set`, `list_app_screenshots`, `upload_app_screenshot`, `delete_app_screenshot` |
 | Asset Library (iOS 27 creative assets, iPhone Duo) | `get_asset_library_ref_data`, `list_asset_library_media`, `upload_asset_library_media`, `create_asset_placement`, `list_asset_placements`, `reorder_asset_placements`, `delete_asset_placement`, `delete_asset_library_media` |
-| In-app purchases | `list_in_app_purchases`, `get_in_app_purchase`, `create_in_app_purchase`, `update_in_app_purchase`, `delete_in_app_purchase`, `list_in_app_purchase_versions`, `create_in_app_purchase_version` |
+| In-app purchases | `list_in_app_purchases`, `get_in_app_purchase`, `create_in_app_purchase`, `update_in_app_purchase`, `delete_in_app_purchase`, `list_in_app_purchase_versions`, `create_in_app_purchase_version`, `submit_in_app_purchase_for_review` |
 | In-app purchase localizations | `list_in_app_purchase_localizations`, `create_in_app_purchase_localization`, `update_in_app_purchase_localization`, `delete_in_app_purchase_localization` |
+| In-app purchase version images | `list_in_app_purchase_version_images`, `get_in_app_purchase_version_image`, `upload_in_app_purchase_version_image`, `delete_in_app_purchase_version_image` |
 | In-app purchase price, availability & review | `list_in_app_purchase_price_points`, `set_in_app_purchase_price`, `get_in_app_purchase_price_schedule`, `get_in_app_purchase_availability`, `set_in_app_purchase_availability`, `upload_in_app_purchase_review_screenshot` |
 | Subscription groups | `list_subscription_groups`, `get_subscription_group`, `create_subscription_group`, `update_subscription_group`, `delete_subscription_group`, `list_subscription_group_versions`, `create_subscription_group_version` |
 | Subscription group localizations | `list_subscription_group_localizations`, `create_subscription_group_localization`, `update_subscription_group_localization`, `delete_subscription_group_localization` |
 | Auto-renewable subscriptions | `list_subscriptions`, `get_subscription`, `create_subscription`, `update_subscription`, `delete_subscription`, `list_subscription_versions`, `create_subscription_version` |
 | Subscription localizations | `list_subscription_localizations`, `create_subscription_localization`, `update_subscription_localization`, `delete_subscription_localization` |
+| Subscription version images | `list_subscription_version_images`, `get_subscription_version_image`, `upload_subscription_version_image`, `delete_subscription_version_image` |
 | Subscription prices & availability | `list_subscription_price_points`, `list_subscription_price_equalizations`, `list_subscription_prices`, `set_subscription_price`, `delete_subscription_price`, `get_subscription_availability`, `set_subscription_availability` |
 | Introductory offers & free trials | `list_subscription_introductory_offers`, `create_subscription_introductory_offer`, `update_subscription_introductory_offer`, `delete_subscription_introductory_offer` |
 | Promotional offers | `list_subscription_promotional_offers`, `get_subscription_promotional_offer`, `list_subscription_promotional_offer_prices`, `create_subscription_promotional_offer`, `update_subscription_promotional_offer`, `delete_subscription_promotional_offer` |
@@ -72,6 +75,7 @@ claude mcp add app-store-connect \
 
 Notes:
 
+- Review submissions follow Apple's [version-based API workflow](https://developer.apple.com/documentation/appstoreconnectapi/migrating-in-app-purchase-metadata-to-v2): create or reuse a draft submission, add version items, then set `submitted: true`. A submission can contain up to 200 items.
 - `upload_build` uploads an existing signed `.ipa` or `.pkg` through Apple's Build Uploads API using the server's configured JWT. It does not build or sign the app. Supply the app ID, file path, platform, version string, and build number; it returns after Apple accepts the upload commit. Use `list_builds` later to check processing.
 - For app name and subtitle updates, `update_app_info_localization` accepts `appId` + `locale` and resolves the editable app info used by a pending version. This avoids accidentally updating the live read-only localization.
 - `upload_app_screenshot` handles the full reserve → upload → commit flow for a local PNG.
@@ -81,10 +85,10 @@ Notes:
   - iPhone Duo screenshots have no legacy `screenshotDisplayType`; upload with category `APP_SCREENSHOTS_AND_PREVIEWS` and place as `APP_SCREENSHOT` in group `IPHONE_DUO_PROFILE` (2853×2007 / 2034×1398, or portrait).
   - `get_asset_library_ref_data` returns the live specs and placement groups.
 - When a new version is being prepared, the app has two app infos (live and editable). App info localization tools now resolve the editable one, so name/subtitle edits go to the version being prepared.
-- In-app purchase flow: `create_in_app_purchase` → `create_in_app_purchase_localization` per locale → `list_in_app_purchase_price_points` (e.g. `territory: USA`, `customerPrice: "0.99"`) → `set_in_app_purchase_price` → `set_in_app_purchase_availability` → `upload_in_app_purchase_review_screenshot`.
-  - Since API 4.4.1, localizations belong to an in-app purchase *version*. A new in-app purchase comes with version 1 in `PREPARE_FOR_SUBMISSION`; given only `inAppPurchaseId`, the localization tool posts to that draft version (v2) and falls back to the deprecated v1 endpoint if there is none. Update/delete try v2 first and fall back to v1 on 404.
+- In-app purchase flow: `create_in_app_purchase` → `create_in_app_purchase_localization` per locale → `list_in_app_purchase_version_images` / `upload_in_app_purchase_version_image` when a promotion image is needed → `list_in_app_purchase_price_points` (e.g. `territory: USA`, `customerPrice: "0.99"`) → `set_in_app_purchase_price` → `set_in_app_purchase_availability` → `upload_in_app_purchase_review_screenshot` → `submit_in_app_purchase_for_review`.
+  - Since API 4.4.1, localizations and promotion images belong to an in-app purchase *version*. A new in-app purchase comes with version 1 in `PREPARE_FOR_SUBMISSION`; if only `inAppPurchaseId` is supplied, the localization tool finds or creates that draft version. All localization writes use v2 endpoints.
   - Price and availability tools replace the whole schedule / territory list. `excludeTerritoryIds: ["CHN"]` selects every territory except mainland China. Territory IDs in both lists are checked, so a typo such as `CN` is rejected instead of being ignored.
-  - The first in-app purchase of an app has to be submitted together with an app version on the App Store Connect website; there is no submission tool here.
+  - The first in-app purchase of each type must be submitted with an app version. Use the unified Review Submissions tools to add both versions to one draft submission before calling `submit_review_submission`.
 - `set_app_availability` creates the app's availability once (`POST /v2/appAvailabilities`, every territory listed with `available` true/false). After it exists, use `update_territory_availability` with IDs from `get_app_availability`.
 - `set_app_price_schedule` with `free: true` looks up the 0.00 price point in the base territory (default `USA`).
 - Age rating and category tools resolve the app's editable app info when given `appId`.
@@ -93,7 +97,7 @@ Notes:
   - Prices apply per territory. Read Apple's price point equalizations to price other territories; no tool silently applies a worldwide price change.
   - Availability replaces the territory set for one payment plan. It preserves the other plan types and rejects unknown territory IDs.
   - Introductory and promotional offers are supported. Offer redemption codes, win-back offers, and promotional signature generation are not included.
-  - The first subscription can require submission together with an app version on Apple's website. A successful submission is not approval.
+- Subscription and subscription group submissions use the unified Review Submissions workflow. For a first subscription, add the app version and subscription group version to the same draft submission when Apple requires it. A successful submission is not approval.
 
 ## Development
 

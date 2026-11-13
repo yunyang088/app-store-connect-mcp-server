@@ -19,14 +19,12 @@ export type InAppPurchaseState =
   | 'REJECTED';
 
 export type InAppPurchaseInclude =
-  | 'inAppPurchaseLocalizations'
   | 'pricePoints'
   | 'content'
   | 'appStoreReviewScreenshot'
   | 'promotedPurchase'
   | 'iapPriceSchedule'
   | 'inAppPurchaseAvailability'
-  | 'images'
   | 'offerCodes'
   | 'versions';
 

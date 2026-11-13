@@ -52,5 +52,5 @@ Report the target account or resource, completed actions, observed states, and r
 - The server does not compile or sign an app binary. `upload_build` uploads an existing signed `.ipa` or `.pkg` through Apple's Build Uploads API; the configured App Store Connect JWT remains inside the server.
 - Do not infer encryption declarations, age ratings, privacy answers, review credentials, or legal agreements from defaults. Use facts supplied by the user or project evidence.
 - The tools do not cover every App Store Connect website action. Report unsupported requirements and the exact website step that remains.
-- The first in-app purchase may require submission with an app version through the website; there is no dedicated in-app purchase submission tool in this server.
+- The first in-app purchase may require submission with an app version in the same Review Submission. Use the unified review submission tools or `submit_in_app_purchase_for_review`; a successful submission is not approval.
 - Apple account eligibility, API roles, review decisions, and processing times remain outside this skill's control.

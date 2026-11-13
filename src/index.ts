@@ -10,6 +10,8 @@ import {
 } from "@modelcontextprotocol/sdk/types.js";
 import axios from 'axios';
 import { subscriptionTools, validateSubscriptionToolArguments } from './tools/subscriptions.js';
+import { reviewSubmissionTools, validateReviewSubmissionToolArguments } from './tools/reviewSubmissions.js';
+import { versionImageTools, validateVersionImageToolArguments } from './tools/versionImages.js';
 
 import { AppStoreConnectConfig } from './types/index.js';
 import { AppStoreConnectClient } from './services/index.js';
@@ -26,7 +28,9 @@ import {
   InAppPurchaseHandlers,
   ListingHandlers,
   SubscriptionHandlers,
-  BuildUploadHandlers
+  BuildUploadHandlers,
+  ReviewSubmissionHandlers,
+  VersionImageHandlers
 } from './handlers/index.js';
 
 const ASSET_PLACEMENT_TYPES = [
@@ -51,8 +55,8 @@ const IAP_STATES = [
 ];
 
 const IAP_INCLUDES = [
-  "inAppPurchaseLocalizations", "pricePoints", "content", "appStoreReviewScreenshot",
-  "promotedPurchase", "iapPriceSchedule", "inAppPurchaseAvailability", "images", "offerCodes", "versions"
+  "pricePoints", "content", "appStoreReviewScreenshot",
+  "promotedPurchase", "iapPriceSchedule", "inAppPurchaseAvailability", "offerCodes", "versions"
 ];
 
 const REVIEW_DETAIL_PROPERTIES = {
@@ -89,11 +93,13 @@ class AppStoreConnectServer {
   private listingHandlers: ListingHandlers;
   private subscriptionHandlers: SubscriptionHandlers;
   private buildUploadHandlers: BuildUploadHandlers;
+  private reviewSubmissionHandlers: ReviewSubmissionHandlers;
+  private versionImageHandlers: VersionImageHandlers;
 
   constructor() {
     this.server = new Server({
       name: "appstore-connect-server",
-      version: "1.6.1"
+      version: "1.7.0"
     }, {
       capabilities: {
         tools: {}
@@ -114,6 +120,8 @@ class AppStoreConnectServer {
     this.listingHandlers = new ListingHandlers(this.client);
     this.subscriptionHandlers = new SubscriptionHandlers(this.client);
     this.buildUploadHandlers = new BuildUploadHandlers(this.client);
+    this.reviewSubmissionHandlers = new ReviewSubmissionHandlers(this.client);
+    this.versionImageHandlers = new VersionImageHandlers(this.client);
 
     this.setupHandlers();
   }
@@ -121,6 +129,8 @@ class AppStoreConnectServer {
   private buildToolsList() {
     const baseTools = [
         ...subscriptionTools.map(({ handler, ...definition }) => definition),
+        ...reviewSubmissionTools.map(({ handler, ...definition }) => definition),
+        ...versionImageTools.map(({ handler, ...definition }) => definition),
         // App Management Tools
         {
           name: "list_apps",
@@ -867,7 +877,7 @@ class AppStoreConnectServer {
         },
         {
           name: "get_in_app_purchase",
-          description: "Get one in-app purchase, optionally including related resources (versions, localizations, price schedule, availability, review screenshot, ...)",
+          description: "Get one in-app purchase, optionally including non-deprecated related resources (versions, price schedule, availability, review screenshot, ...)",
           inputSchema: {
             type: "object",
             properties: {
@@ -879,7 +889,7 @@ class AppStoreConnectServer {
         },
         {
           name: "create_in_app_purchase",
-          description: "Create an in-app purchase. A draft version 1 (PREPARE_FOR_SUBMISSION) is created with it; then add localizations, a price, availability and a review screenshot. The first in-app purchase of an app must be submitted together with an app version on the App Store Connect website.",
+          description: "Create an in-app purchase. A draft version 1 (PREPARE_FOR_SUBMISSION) is created with it; then add localizations, version images when needed, a price, availability and a review screenshot. The first purchase of each type must be submitted together with an app version in one Review Submission.",
           inputSchema: {
             type: "object",
             properties: {
@@ -944,19 +954,19 @@ class AppStoreConnectServer {
         },
         {
           name: "list_in_app_purchase_localizations",
-          description: "List in-app purchase localizations (display name + description) for a version, or for the in-app purchase itself (legacy endpoint)",
+          description: "List in-app purchase localizations (display name + description) for a metadata version",
           inputSchema: {
             type: "object",
             properties: {
               inAppPurchaseVersionId: { type: "string", description: "The ID of the in-app purchase version" },
-              inAppPurchaseId: { type: "string", description: "The ID of the in-app purchase (legacy, deprecated endpoint)" },
+              inAppPurchaseId: { type: "string", description: "The ID of the in-app purchase; resolves its editable version" },
               limit: { type: "number", description: "Maximum number to return (default: 100)", minimum: 1, maximum: 200 }
             }
           }
         },
         {
           name: "create_in_app_purchase_localization",
-          description: "Add a localized display name and description to an in-app purchase. Given inAppPurchaseVersionId, posts to that version (v2). Given only inAppPurchaseId, uses its PREPARE_FOR_SUBMISSION version, or falls back to the legacy v1 endpoint if there is none. Display name max 35 chars, description max 55 chars.",
+          description: "Add a localized display name and description to an in-app purchase version. Given only inAppPurchaseId, the server finds or creates its PREPARE_FOR_SUBMISSION version. Display name max 35 chars, description max 55 chars.",
           inputSchema: {
             type: "object",
             properties: {
@@ -1070,6 +1080,21 @@ class AppStoreConnectServer {
               waitForProcessing: { type: "boolean", description: "Poll until processing finishes (default: true)" }
             },
             required: ["inAppPurchaseId", "filePath"]
+          }
+        },
+        {
+          name: "submit_in_app_purchase_for_review",
+          description: "Submit an in-app purchase version through the unified Review Submissions workflow. The first purchase of a type must be submitted in the same submission as an app version; use the generic review submission tools to add both items.",
+          inputSchema: {
+            type: "object",
+            additionalProperties: false,
+            properties: {
+              appId: { type: "string", description: "The ID of the app" },
+              inAppPurchaseVersionId: { type: "string", description: "The version ID to submit (preferred)" },
+              inAppPurchaseId: { type: "string", description: "The parent in-app purchase ID; resolves its PREPARE_FOR_SUBMISSION version" },
+              platform: { type: "string", enum: ["IOS", "MAC_OS", "TV_OS", "VISION_OS"], description: "App platform (default: IOS)" }
+            },
+            required: ["appId"]
           }
         },
         {
@@ -1675,6 +1700,18 @@ class AppStoreConnectServer {
           return formatResponse(await this.subscriptionHandlers[subscriptionTool.handler](args as never));
         }
 
+        const reviewSubmissionTool = reviewSubmissionTools.find(tool => tool.name === request.params.name);
+        if (reviewSubmissionTool) {
+          validateReviewSubmissionToolArguments(request.params.name, args);
+          return formatResponse(await this.reviewSubmissionHandlers[reviewSubmissionTool.handler](args as never));
+        }
+
+        const versionImageTool = versionImageTools.find(tool => tool.name === request.params.name);
+        if (versionImageTool) {
+          validateVersionImageToolArguments(request.params.name, args);
+          return formatResponse(await this.versionImageHandlers[versionImageTool.handler](args as never));
+        }
+
         switch (request.params.name) {
           // App Management
           case "list_apps":
@@ -1832,6 +1869,9 @@ class AppStoreConnectServer {
 
           case "upload_in_app_purchase_review_screenshot":
             return formatResponse(await this.inAppPurchaseHandlers.uploadInAppPurchaseReviewScreenshot(args as any));
+
+          case "submit_in_app_purchase_for_review":
+            return formatResponse(await this.inAppPurchaseHandlers.submitInAppPurchaseForReview(args as any));
 
           // Listing (age rating, categories, review detail, version, price, availability)
           case "list_territories":

@@ -10,6 +10,7 @@ import {
 } from '../types/index.js';
 import { validateRequired, fetchAllPages, fetchAllTerritoryIds, resolveTerritoryIds } from '../utils/index.js';
 import { resolveEditableAppInfoId } from './localizations.js';
+import { ReviewSubmissionHandlers } from './reviewSubmissions.js';
 
 const CATEGORY_RELATIONSHIPS: (keyof AppCategoryRelationships)[] = [
   'primaryCategory',
@@ -36,7 +37,11 @@ const pick = <T extends object>(source: T, keys: (keyof T)[]): Partial<T> =>
 
 // 商店上架要填的其他信息：年龄分级、分类、审核联系人、版本属性和构建版本、App 价格、销售范围
 export class ListingHandlers {
-  constructor(private client: AppStoreConnectClient) {}
+  private reviewSubmissions: ReviewSubmissionHandlers;
+
+  constructor(private client: AppStoreConnectClient) {
+    this.reviewSubmissions = new ReviewSubmissionHandlers(client);
+  }
 
   private async resolveAppInfoId(args: { appInfoId?: string; appId?: string }): Promise<string> {
     if (args.appInfoId) return args.appInfoId;
@@ -266,8 +271,6 @@ export class ListingHandlers {
     });
   }
 
-  // 提交审核走 reviewSubmissions:复用该 App 尚未提交的审核单(READY_FOR_REVIEW),否则新建;
-  // 把版本加入审核单(已在其中则跳过),再标记 submitted 正式提交
   async submitAppStoreVersionForReview(args: {
     appId: string;
     appStoreVersionId: string;
@@ -276,49 +279,13 @@ export class ListingHandlers {
     const { appId, appStoreVersionId, platform = 'IOS' } = args;
     validateRequired(args, ['appId', 'appStoreVersionId']);
 
-    const open = await this.client.get<JsonApiListResponse>('/reviewSubmissions', {
-      'filter[app]': appId,
-      'filter[platform]': platform,
-      'filter[state]': 'READY_FOR_REVIEW'
+    const result = await this.reviewSubmissions.submitVersionForReview({
+      appId,
+      versionId: appStoreVersionId,
+      itemType: 'appStoreVersion',
+      platform
     });
-    let reviewSubmissionId = open.data[0]?.id;
-    if (!reviewSubmissionId) {
-      const created = await this.client.post<JsonApiSingleResponse>('/reviewSubmissions', {
-        data: {
-          type: 'reviewSubmissions',
-          attributes: { platform },
-          relationships: { app: { data: { type: 'apps', id: appId } } }
-        }
-      });
-      reviewSubmissionId = created.data.id;
-    }
-
-    const items = await this.client.get<JsonApiListResponse>(`/reviewSubmissions/${reviewSubmissionId}/items`, {
-      include: 'appStoreVersion',
-      limit: 200
-    });
-    const alreadyAdded = items.data.some((item) => item.relationships?.appStoreVersion?.data?.id === appStoreVersionId);
-    if (!alreadyAdded) {
-      await this.client.post('/reviewSubmissionItems', {
-        data: {
-          type: 'reviewSubmissionItems',
-          relationships: {
-            reviewSubmission: { data: { type: 'reviewSubmissions', id: reviewSubmissionId } },
-            appStoreVersion: { data: { type: 'appStoreVersions', id: appStoreVersionId } }
-          }
-        }
-      });
-    }
-
-    const submitted = await this.client.patch<JsonApiSingleResponse>(`/reviewSubmissions/${reviewSubmissionId}`, {
-      data: { type: 'reviewSubmissions', id: reviewSubmissionId, attributes: { submitted: true } }
-    });
-    return {
-      reviewSubmissionId,
-      state: submitted.data.attributes?.state,
-      submittedDate: submitted.data.attributes?.submittedDate,
-      appStoreVersionId
-    };
+    return { ...result, appStoreVersionId };
   }
 
   // ---- App 价格 ----

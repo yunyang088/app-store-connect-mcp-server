@@ -3,6 +3,7 @@ import { readFile } from 'fs/promises';
 import { createHash } from 'crypto';
 import path from 'path';
 import { AppStoreConnectClient, API_V2_BASE } from '../services/index.js';
+import { ReviewSubmissionHandlers } from './reviewSubmissions.js';
 import {
   CompactPricePoint,
   InAppPurchaseAppStoreReviewScreenshotResponse,
@@ -32,7 +33,11 @@ const SCREENSHOT_PROCESSING_STATES = ['AWAITING_UPLOAD', 'UPLOAD_COMPLETE'];
 
 // 内购（inAppPurchasesV2）：商品本身、版本化的本地化（4.4.1 起）、价格、销售范围、审核截图
 export class InAppPurchaseHandlers {
-  constructor(private client: AppStoreConnectClient) {}
+  private reviewSubmissions: ReviewSubmissionHandlers;
+
+  constructor(private client: AppStoreConnectClient) {
+    this.reviewSubmissions = new ReviewSubmissionHandlers(client);
+  }
 
   async listInAppPurchases(args: {
     appId: string;
@@ -167,7 +172,7 @@ export class InAppPurchaseHandlers {
     });
   }
 
-  // 只给了内购 id 时，找它可编辑的草稿版本；没有就返回 undefined，调用方退回旧的 v1 接口
+  // Resolve the editable version used by all v2 metadata writes.
   private async findDraftVersionId(inAppPurchaseId: string): Promise<string | undefined> {
     const res = await this.listInAppPurchaseVersions({
       inAppPurchaseId,
@@ -175,6 +180,18 @@ export class InAppPurchaseHandlers {
       includeLocalizations: false
     });
     return res.data[0]?.id;
+  }
+
+  private async ensureDraftVersionId(inAppPurchaseId: string): Promise<string> {
+    return await this.findDraftVersionId(inAppPurchaseId) ??
+      (await this.createInAppPurchaseVersion({ inAppPurchaseId })).data.id;
+  }
+
+  private async resolveLatestVersionId(inAppPurchaseId: string): Promise<string | undefined> {
+    const versions = await this.listInAppPurchaseVersions({ inAppPurchaseId, includeLocalizations: false });
+    return versions.data
+      .slice()
+      .sort((a, b) => Number(b.attributes?.version ?? 0) - Number(a.attributes?.version ?? 0))[0]?.id;
   }
 
   // ---- 本地化 ----
@@ -189,15 +206,12 @@ export class InAppPurchaseHandlers {
       throw new Error('Exactly one of inAppPurchaseVersionId or inAppPurchaseId is required');
     }
 
-    if (inAppPurchaseVersionId) {
-      return this.client.get<ListInAppPurchaseLocalizationsResponse>(
-        `/inAppPurchaseVersions/${inAppPurchaseVersionId}/localizations`,
-        { limit: sanitizeLimit(limit) }
-      );
+    const versionId = inAppPurchaseVersionId ?? await this.resolveLatestVersionId(inAppPurchaseId!);
+    if (!versionId) {
+      throw new Error('Provide inAppPurchaseVersionId, or create an in-app purchase version first');
     }
-    // 4.4.1 起已标记废弃，但仍可读出直接挂在内购上的本地化
     return this.client.get<ListInAppPurchaseLocalizationsResponse>(
-      `${API_V2_BASE}/inAppPurchases/${inAppPurchaseId}/inAppPurchaseLocalizations`,
+      `/inAppPurchaseVersions/${versionId}/localizations`,
       { limit: sanitizeLimit(limit) }
     );
   }
@@ -216,44 +230,17 @@ export class InAppPurchaseHandlers {
     }
 
     const attributes = { locale, name, ...(description !== undefined && { description }) };
-    const versionId = args.inAppPurchaseVersionId ?? (await this.findDraftVersionId(inAppPurchaseId!));
-
-    if (versionId) {
-      const res = await this.client.post<InAppPurchaseLocalizationResponse>(`${API_V2_BASE}/inAppPurchaseLocalizations`, {
-        data: {
-          type: 'inAppPurchaseLocalizations',
-          attributes,
-          relationships: {
-            version: { data: { type: 'inAppPurchaseVersions', id: versionId } }
-          }
-        }
-      });
-      return { ...res, apiPath: `POST /v2/inAppPurchaseLocalizations (version ${versionId})` };
-    }
-
-    // 没有草稿版本：走 4.4.1 前的接口，直接挂在内购上
-    const res = await this.client.post<InAppPurchaseLocalizationResponse>('/inAppPurchaseLocalizations', {
+    const versionId = args.inAppPurchaseVersionId ?? await this.ensureDraftVersionId(inAppPurchaseId!);
+    const res = await this.client.post<InAppPurchaseLocalizationResponse>(`${API_V2_BASE}/inAppPurchaseLocalizations`, {
       data: {
         type: 'inAppPurchaseLocalizations',
         attributes,
         relationships: {
-          inAppPurchaseV2: { data: { type: 'inAppPurchases', id: inAppPurchaseId! } }
+          version: { data: { type: 'inAppPurchaseVersions', id: versionId } }
         }
       }
     });
-    return { ...res, apiPath: 'POST /v1/inAppPurchaseLocalizations (legacy, no draft version found)' };
-  }
-
-  // v2 和 v1 本地化共用 inAppPurchaseLocalizations 类型；先按 v2 改，404 再退回 v1
-  private async withLegacyFallback<T>(v2: () => Promise<T>, v1: () => Promise<T>): Promise<T> {
-    try {
-      return await v2();
-    } catch (e) {
-      if (axios.isAxiosError(e) && e.response?.status === 404) {
-        return v1();
-      }
-      throw e;
-    }
+    return { ...res, apiPath: `POST /v2/inAppPurchaseLocalizations (version ${versionId})` };
   }
 
   async updateInAppPurchaseLocalization(args: {
@@ -277,20 +264,14 @@ export class InAppPurchaseHandlers {
         }
       }
     };
-    return this.withLegacyFallback(
-      () => this.client.patch<InAppPurchaseLocalizationResponse>(`${API_V2_BASE}/inAppPurchaseLocalizations/${localizationId}`, body),
-      () => this.client.patch<InAppPurchaseLocalizationResponse>(`/inAppPurchaseLocalizations/${localizationId}`, body)
-    );
+    return this.client.patch<InAppPurchaseLocalizationResponse>(`${API_V2_BASE}/inAppPurchaseLocalizations/${localizationId}`, body);
   }
 
   async deleteInAppPurchaseLocalization(args: { localizationId: string }): Promise<{ success: boolean; localizationId: string }> {
     const { localizationId } = args;
     validateRequired(args, ['localizationId']);
 
-    await this.withLegacyFallback(
-      () => this.client.delete(`${API_V2_BASE}/inAppPurchaseLocalizations/${localizationId}`),
-      () => this.client.delete(`/inAppPurchaseLocalizations/${localizationId}`)
-    );
+    await this.client.delete(`${API_V2_BASE}/inAppPurchaseLocalizations/${localizationId}`);
     return { success: true, localizationId };
   }
 
@@ -511,6 +492,27 @@ export class InAppPurchaseHandlers {
       }
       throw e;
     }
+  }
+
+  async submitInAppPurchaseForReview(args: {
+    appId: string;
+    inAppPurchaseVersionId?: string;
+    inAppPurchaseId?: string;
+    platform?: 'IOS' | 'MAC_OS' | 'TV_OS' | 'VISION_OS';
+  }) {
+    validateRequired(args, ['appId']);
+    const versionId = args.inAppPurchaseVersionId ?? (args.inAppPurchaseId
+      ? await this.findDraftVersionId(args.inAppPurchaseId)
+      : undefined);
+    if (!versionId) {
+      throw new Error('Provide inAppPurchaseVersionId, or provide inAppPurchaseId with a PREPARE_FOR_SUBMISSION version');
+    }
+    return this.reviewSubmissions.submitVersionForReview({
+      appId: args.appId,
+      versionId,
+      itemType: 'inAppPurchaseVersion',
+      platform: args.platform
+    });
   }
 
   private async reserveUploadCommit(

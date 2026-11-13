@@ -2,6 +2,38 @@
   "source": "https://developer.apple.com/sample-code/app-store-connect/app-store-connect-openapi-specification.zip",
   "version": "4.5.1",
   "paths": {
+    "/v1/reviewSubmissions": {
+      "get": {
+        "parameters": [
+          { "name": "filter[app]", "schema": { "type": "array" } },
+          { "name": "filter[platform]", "schema": { "type": "array" } },
+          { "name": "filter[state]", "schema": { "type": "array" } },
+          { "name": "limit", "schema": { "type": "integer", "maximum": 200 } }
+        ]
+      },
+      "post": { "parameters": [], "body": { "type": "object" } }
+    },
+    "/v1/reviewSubmissions/{id}": {
+      "get": {
+        "parameters": [
+          { "name": "include", "schema": { "type": "array" } }
+        ]
+      },
+      "patch": { "parameters": [], "body": { "type": "object" } }
+    },
+    "/v1/reviewSubmissions/{id}/items": {
+      "get": {
+        "parameters": [
+          { "name": "limit", "schema": { "type": "integer", "maximum": 200 } }
+        ]
+      }
+    },
+    "/v1/reviewSubmissionItems": {
+      "post": { "parameters": [], "body": { "type": "object" } }
+    },
+    "/v1/reviewSubmissionItems/{id}": {
+      "delete": { "parameters": [] }
+    },
     "/v1/subscriptionAppStoreReviewScreenshots": {
       "post": {
         "parameters": [],

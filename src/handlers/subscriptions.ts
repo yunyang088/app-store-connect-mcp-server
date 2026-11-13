@@ -3,6 +3,7 @@ import { readFile } from 'fs/promises';
 import { createHash } from 'crypto';
 import path from 'path';
 import { AppStoreConnectClient, API_V2_BASE } from '../services/index.js';
+import { ReviewSubmissionHandlers } from './reviewSubmissions.js';
 import type { JsonApiListResponse, JsonApiSingleResponse, UploadOperation } from '../types/index.js';
 import {
   SUBSCRIPTION_PERIODS, SUBSCRIPTION_PLAN_TYPES, SUBSCRIPTION_OFFER_MODES,
@@ -34,7 +35,11 @@ function date(value: string | null | undefined, field: string): void {
 }
 
 export class SubscriptionHandlers {
-  constructor(private client: AppStoreConnectClient) {}
+  private reviewSubmissions: ReviewSubmissionHandlers;
+
+  constructor(private client: AppStoreConnectClient) {
+    this.reviewSubmissions = new ReviewSubmissionHandlers(client);
+  }
 
   private async all(url: string, params: Record<string, unknown> = {}): Promise<JsonApiListResponse> {
     const result = await this.client.get<JsonApiListResponse>(url, { limit: 200, ...params });
@@ -435,13 +440,51 @@ export class SubscriptionHandlers {
     return this.update('subscriptionGracePeriods', args.gracePeriodId, attributes(args, ['optIn', 'sandboxOptIn', 'duration', 'renewalType']));
   }
 
-  async submitSubscriptionForReview(args: { subscriptionId: string }) {
-    validateRequired(args, ['subscriptionId']);
-    return this.create('subscriptionSubmissions', {}, { subscription: ref('subscriptions', args.subscriptionId) });
+  private async resolveSubscriptionAppId(subscriptionId: string): Promise<string> {
+    const subscription = await this.client.get<JsonApiSingleResponse>(endpoint('subscriptions', subscriptionId), { include: 'group' });
+    const groupId = subscription.data.relationships?.group?.data?.id;
+    const includedGroup = subscription.included?.find(resource => resource.type === 'subscriptionGroups' && resource.id === groupId);
+    const includedAppId = includedGroup?.relationships?.app?.data?.id;
+    if (includedAppId) return includedAppId;
+    if (!groupId) throw new Error('The subscription has no subscription group relationship; pass appId explicitly');
+    const group = await this.client.get<JsonApiSingleResponse>(endpoint('subscriptionGroups', groupId));
+    const appId = group.data.relationships?.app?.data?.id ?? group.included?.find(resource => resource.type === 'apps')?.id;
+    if (!appId) throw new Error('Unable to resolve the app for this subscription; pass appId explicitly');
+    return appId;
   }
 
-  async submitSubscriptionGroupForReview(args: { subscriptionGroupId: string }) {
+  private async resolveSubscriptionVersionId(subscriptionId: string): Promise<string> {
+    const versions = await this.listSubscriptionVersions({ subscriptionId, state: 'PREPARE_FOR_SUBMISSION' });
+    const versionId = versions.data[0]?.id;
+    if (!versionId) throw new Error('No PREPARE_FOR_SUBMISSION subscription version exists; create a subscription version first');
+    return versionId;
+  }
+
+  private async resolveSubscriptionGroupAppId(subscriptionGroupId: string): Promise<string> {
+    const group = await this.client.get<JsonApiSingleResponse>(endpoint('subscriptionGroups', subscriptionGroupId));
+    const appId = group.data.relationships?.app?.data?.id ?? group.included?.find(resource => resource.type === 'apps')?.id;
+    if (!appId) throw new Error('Unable to resolve the app for this subscription group; pass appId explicitly');
+    return appId;
+  }
+
+  private async resolveSubscriptionGroupVersionId(subscriptionGroupId: string): Promise<string> {
+    const versions = await this.listSubscriptionGroupVersions({ subscriptionGroupId, state: 'PREPARE_FOR_SUBMISSION' });
+    const versionId = versions.data[0]?.id;
+    if (!versionId) throw new Error('No PREPARE_FOR_SUBMISSION subscription group version exists; create a group version first');
+    return versionId;
+  }
+
+  async submitSubscriptionForReview(args: { subscriptionId: string; appId?: string; subscriptionVersionId?: string; platform?: 'IOS' | 'MAC_OS' | 'TV_OS' | 'VISION_OS' }) {
+    validateRequired(args, ['subscriptionId']);
+    const appId = args.appId ?? await this.resolveSubscriptionAppId(args.subscriptionId);
+    const versionId = args.subscriptionVersionId ?? await this.resolveSubscriptionVersionId(args.subscriptionId);
+    return this.reviewSubmissions.submitVersionForReview({ appId, versionId, itemType: 'subscriptionVersion', platform: args.platform });
+  }
+
+  async submitSubscriptionGroupForReview(args: { subscriptionGroupId: string; appId?: string; subscriptionGroupVersionId?: string; platform?: 'IOS' | 'MAC_OS' | 'TV_OS' | 'VISION_OS' }) {
     validateRequired(args, ['subscriptionGroupId']);
-    return this.create('subscriptionGroupSubmissions', {}, { subscriptionGroup: ref('subscriptionGroups', args.subscriptionGroupId) });
+    const appId = args.appId ?? await this.resolveSubscriptionGroupAppId(args.subscriptionGroupId);
+    const versionId = args.subscriptionGroupVersionId ?? await this.resolveSubscriptionGroupVersionId(args.subscriptionGroupId);
+    return this.reviewSubmissions.submitVersionForReview({ appId, versionId, itemType: 'subscriptionGroupVersion', platform: args.platform });
   }
 }

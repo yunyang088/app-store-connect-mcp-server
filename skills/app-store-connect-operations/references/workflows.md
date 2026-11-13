@@ -77,7 +77,7 @@ iPhone Duo screenshots use Asset Library placement type `APP_SCREENSHOT` and gro
 
 For an existing purchase, resolve it by product ID with `list_in_app_purchases` and `get_in_app_purchase`. For a new purchase, use `create_in_app_purchase` with the requested product type and ID, then add localizations, price, availability, and a review screenshot as needed.
 
-Purchase localizations can belong to an in-app purchase version. Use `list_in_app_purchase_versions` to inspect drafts. The localization handlers select a draft version and support a legacy endpoint fallback; do not manually create duplicate localizations because a legacy response differs.
+Purchase localizations and promotion images belong to an in-app purchase version. Use `list_in_app_purchase_versions` to inspect drafts. The localization handler finds or creates a `PREPARE_FOR_SUBMISSION` version and uses only the v2 endpoint. Use the version image tools for promotion images.
 
 Resolve a price point through `list_in_app_purchase_price_points` or `list_app_price_points`, with the intended territory and customer price. Do not calculate or guess price point IDs. Read the current schedule before replacement.
 
@@ -85,7 +85,7 @@ Resolve a price point through `list_in_app_purchase_price_points` or `list_app_p
 
 For app availability, `set_app_availability` creates availability once. After it exists, get territory availability IDs from `get_app_availability`, then use `update_territory_availability`. Read back the affected territories and price schedule after changes.
 
-These in-app purchase tools accept `CONSUMABLE`, `NON_CONSUMABLE`, and `NON_RENEWING_SUBSCRIPTION`. Auto-renewable products use the separate [subscription tools and workflow](subscriptions.md). Initial purchase submission can require an App Store Connect website step with the app version.
+These in-app purchase tools accept `CONSUMABLE`, `NON_CONSUMABLE`, and `NON_RENEWING_SUBSCRIPTION`. Auto-renewable products use the separate [subscription tools and workflow](subscriptions.md). For review, add the purchase version and any required app version to one Review Submission before submitting it.
 
 ## TestFlight
 

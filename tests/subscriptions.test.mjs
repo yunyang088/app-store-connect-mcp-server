@@ -10,6 +10,8 @@ import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js'
 import { fileURLToPath } from 'node:url';
 import { SubscriptionHandlers } from '../dist/src/handlers/subscriptions.js';
 import { subscriptionTools, validateSubscriptionToolArguments } from '../dist/src/tools/subscriptions.js';
+import { reviewSubmissionTools, validateReviewSubmissionToolArguments } from '../dist/src/tools/reviewSubmissions.js';
+import { versionImageTools, validateVersionImageToolArguments } from '../dist/src/tools/versionImages.js';
 
 // Independent request contracts extracted from Apple's 4.5.1 OpenAPI specification.
 function jsonSchema(value) {
@@ -120,8 +122,8 @@ const cases = {
   delete_subscription_review_screenshot: { screenshotId: 'screenshot' },
   get_subscription_grace_period: { appId: 'app' },
   update_subscription_grace_period: { gracePeriodId: 'grace', optIn: false, sandboxOptIn: true, duration: 'SIXTEEN_DAYS', renewalType: 'ALL_RENEWALS' },
-  submit_subscription_for_review: { subscriptionId: 'subscription' },
-  submit_subscription_group_for_review: { subscriptionGroupId: 'group' }
+  submit_subscription_for_review: { subscriptionId: 'subscription', appId: 'app', subscriptionVersionId: 'version' },
+  submit_subscription_group_for_review: { subscriptionGroupId: 'group', appId: 'app', subscriptionGroupVersionId: 'group-version' }
 };
 
 test('every subscription tool accepts its example and uses an Apple-defined API contract', async t => {
@@ -282,10 +284,16 @@ test('the stdio server registers shipping tools, rejects removed reports, and va
     try {
       await client.connect(transport);
       const { tools } = await client.listTools();
-      assert.equal(tools.length, 76 + subscriptionTools.length);
+      assert.equal(tools.length, 76 + subscriptionTools.length + reviewSubmissionTools.length + versionImageTools.length + 1);
       assert.equal(tools.some(tool => /analytics|sales_report|finance_report/.test(tool.name)), false);
-      assert.equal(client.getServerVersion().version, '1.6.1');
+      assert.equal(client.getServerVersion().version, '1.7.0');
       for (const tool of subscriptionTools) {
+        const registered = tools.find(item => item.name === tool.name);
+        assert.ok(registered, tool.name);
+        assert.equal('handler' in registered, false);
+        assert.equal(registered.inputSchema.additionalProperties, false);
+      }
+      for (const tool of [...reviewSubmissionTools, ...versionImageTools]) {
         const registered = tools.find(item => item.name === tool.name);
         assert.ok(registered, tool.name);
         assert.equal('handler' in registered, false);

@@ -31,6 +31,7 @@ Apple's v2 localization endpoints attach to a metadata version, not directly to 
 - Create a new metadata version only when an editable draft is needed and does not exist. Use `create_subscription_group_version` or `create_subscription_version`.
 - Group localizations contain `name`, `locale`, and optional `customAppName`. Product localizations contain `name`, `locale`, and optional `description`.
 - Update or delete an existing localization by its own `localizationId`. Read the version localization list back after a write. Do not reuse a localization ID from a replaced version.
+- Subscription promotion images belong to the subscription version. Use `list_subscription_version_images`, `upload_subscription_version_image`, and `delete_subscription_version_image`; the upload uses the reserve, chunk upload, commit, and processing flow.
 
 ## Prices and territories
 
@@ -73,8 +74,8 @@ StoreKit promotional signatures, redeemable offer code batches, and win-back off
 - `upload_subscription_review_screenshot` accepts a local PNG or JPEG and performs reserve, chunk upload, and checksum commit. It waits for processing by default, with a bounded wait. Use `get_subscription_review_screenshot` to verify delivery state and `sourceFileChecksum` against the local MD5.
 - `replaceExisting: true` deletes the previous screenshot first. Local format validation happens before deletion. If replacement then fails, inspect the current screenshot state before retrying; the previous screenshot may already be gone.
 - `get_subscription_grace_period` reads the app-wide billing grace period. Update its returned ID only when the user intends an app-wide change. Production and sandbox opt-ins are separate settings.
-- `submit_subscription_group_for_review` submits group metadata. It does not submit every subscription product.
-- `submit_subscription_for_review` submits an eligible product. Initial subscriptions can need submission with a new app version on the App Store Connect website. Follow Apple's reported requirements; do not promise this tool bypasses that requirement.
+- `submit_subscription_group_for_review` and `submit_subscription_for_review` add the selected metadata version to a unified Review Submission and submit it. Pass the explicit app and version IDs when a submission must contain several items.
+- Use `create_review_submission`, `add_review_submission_item`, and `submit_review_submission` when an initial subscription requires an app version or a new group in the same submission. A successful submission is not approval.
 - Read product and metadata version states after submission. A submitted subscription is not an approved subscription, and it does not prove a StoreKit purchase, renewal, restore, or offer redemption succeeded on a device.
 
 ## Verification boundary
