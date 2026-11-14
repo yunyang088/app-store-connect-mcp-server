@@ -3,7 +3,6 @@ import assert from 'node:assert/strict';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { createHash } from 'node:crypto';
 import { ReviewSubmissionHandlers } from '../dist/src/handlers/reviewSubmissions.js';
 import { VersionImageHandlers } from '../dist/src/handlers/versionImages.js';
 import { InAppPurchaseHandlers } from '../dist/src/handlers/inAppPurchases.js';
@@ -58,7 +57,7 @@ test('review submission tools reject invalid item types and missing ids', () => 
   assert.throws(() => validateReviewSubmissionToolArguments('submit_review_submission', {}));
 });
 
-test('version image upload uses v2 reservation and checksum commit', async () => {
+test('version image upload uses v2 reservation and uploaded-only commit', async () => {
   const directory = await mkdtemp(join(tmpdir(), 'asc-version-image-'));
   try {
     const filePath = join(directory, 'promotion.png');
@@ -73,8 +72,8 @@ test('version image upload uses v2 reservation and checksum commit', async () =>
     const handlers = new VersionImageHandlers(client);
     await handlers.uploadVersionImage({ resource: 'subscription', versionId: 'version', filePath, waitForProcessing: false });
     assert.deepEqual(calls[0].body.data.relationships.version.data, { type: 'subscriptionVersions', id: 'version' });
-    assert.equal(calls[1].body.data.attributes.uploaded, true);
-    assert.equal(calls[1].body.data.attributes.sourceFileChecksum, createHash('md5').update(png).digest('hex'));
+    assert.deepEqual(calls[1].body.data.attributes, { uploaded: true });
+    assert.equal('sourceFileChecksum' in calls[1].body.data.attributes, false);
     validateVersionImageToolArguments('upload_subscription_version_image', { resource: 'subscription', versionId: 'version', filePath });
     assert.throws(() => validateVersionImageToolArguments('upload_subscription_version_image', { resource: 'subscription', versionId: 'version', filePath, unexpected: true }));
   } finally {

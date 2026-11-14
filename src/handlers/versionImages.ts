@@ -1,4 +1,3 @@
-import { createHash } from 'crypto';
 import { readFile } from 'fs/promises';
 import path from 'path';
 import { AppStoreConnectClient, API_V2_BASE } from '../services/index.js';
@@ -74,14 +73,13 @@ export class VersionImageHandlers {
     const imageId = created.data.id;
     await uploadChunks((created.data.attributes?.uploadOperations ?? []) as UploadOperation[], buffer);
 
+    // v2 promotion image commits accept only `uploaded`; sourceFileChecksum is
+    // a field for review screenshots and legacy asset types.
     let result = await this.client.patch<JsonApiSingleResponse>(`${API_V2_BASE}/${config.imagePath}/${imageId}`, {
       data: {
         type: config.imageType,
         id: imageId,
-        attributes: {
-          uploaded: true,
-          sourceFileChecksum: createHash('md5').update(buffer).digest('hex')
-        }
+        attributes: { uploaded: true }
       }
     });
 
