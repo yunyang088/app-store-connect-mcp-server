@@ -44,9 +44,9 @@ claude mcp add app-store-connect \
 | Area | Tools |
 | --- | --- |
 | Apps | `list_apps`, `get_app_info` |
-| Versions | `create_app_store_version`, `list_app_store_versions`, `update_app_store_version`, `set_app_store_version_build` |
+| Versions | `create_app_store_version`, `list_app_store_versions`, `get_app_store_version`, `update_app_store_version`, `set_app_store_version_build` |
 | Builds & review submission | `upload_build`, `list_builds`, `update_build`, `set_app_store_version_build`, `submit_app_store_version_for_review` |
-| Unified Review Submissions | `list_review_submissions`, `get_review_submission`, `list_review_submission_items`, `create_review_submission`, `add_review_submission_item`, `remove_review_submission_item`, `submit_review_submission` |
+| Unified Review Submissions | `list_review_submissions`, `get_review_submission`, `list_review_submission_items`, `create_review_submission`, `add_review_submission_item`, `remove_review_submission_item`, `update_review_submission_item`, `update_review_submission_platform`, `submit_review_submission`, `cancel_review_submission`, `get_review_actor`, `list_review_actors` |
 | Version localizations | `list_app_store_version_localizations`, `get_app_store_version_localization`, `create_app_store_version_localization`, `update_app_store_version_localization` |
 | App info localizations (name / subtitle) | `list_app_info_localizations`, `create_app_info_localization`, `update_app_info_localization` |
 | Screenshots | `list_app_screenshot_sets`, `create_app_screenshot_set`, `list_app_screenshots`, `upload_app_screenshot`, `delete_app_screenshot` |
@@ -54,7 +54,7 @@ claude mcp add app-store-connect \
 | In-app purchases | `list_in_app_purchases`, `get_in_app_purchase`, `create_in_app_purchase`, `update_in_app_purchase`, `delete_in_app_purchase`, `list_in_app_purchase_versions`, `create_in_app_purchase_version`, `submit_in_app_purchase_for_review` |
 | In-app purchase localizations | `list_in_app_purchase_localizations`, `create_in_app_purchase_localization`, `update_in_app_purchase_localization`, `delete_in_app_purchase_localization` |
 | In-app purchase version images | `list_in_app_purchase_version_images`, `get_in_app_purchase_version_image`, `upload_in_app_purchase_version_image`, `delete_in_app_purchase_version_image` |
-| In-app purchase price, availability & review | `list_in_app_purchase_price_points`, `set_in_app_purchase_price`, `get_in_app_purchase_price_schedule`, `get_in_app_purchase_availability`, `set_in_app_purchase_availability`, `upload_in_app_purchase_review_screenshot` |
+| In-app purchase price, availability & review | `list_in_app_purchase_price_points`, `set_in_app_purchase_price`, `get_in_app_purchase_price_schedule`, `get_in_app_purchase_availability`, `set_in_app_purchase_availability`, `get_in_app_purchase_review_screenshot`, `upload_in_app_purchase_review_screenshot`, `delete_in_app_purchase_review_screenshot` |
 | Subscription groups | `list_subscription_groups`, `get_subscription_group`, `create_subscription_group`, `update_subscription_group`, `delete_subscription_group`, `list_subscription_group_versions`, `create_subscription_group_version` |
 | Subscription group localizations | `list_subscription_group_localizations`, `create_subscription_group_localization`, `update_subscription_group_localization`, `delete_subscription_group_localization` |
 | Auto-renewable subscriptions | `list_subscriptions`, `get_subscription`, `create_subscription`, `update_subscription`, `delete_subscription`, `list_subscription_versions`, `create_subscription_version` |
@@ -66,6 +66,11 @@ claude mcp add app-store-connect \
 | Subscription review | `get_subscription_review_screenshot`, `upload_subscription_review_screenshot`, `delete_subscription_review_screenshot`, `submit_subscription_for_review`, `submit_subscription_group_for_review` |
 | Subscription billing grace period | `get_subscription_grace_period`, `update_subscription_grace_period` |
 | App Review information | `get_app_store_review_detail`, `create_app_store_review_detail`, `update_app_store_review_detail` |
+| App Review attachments | `list_app_store_review_attachments`, `get_app_store_review_attachment`, `upload_app_store_review_attachment`, `delete_app_store_review_attachment` |
+| App Clip review information | `get_app_clip_review_detail`, `create_app_clip_review_detail`, `update_app_clip_review_detail` |
+| App Store release | `release_app_store_version`, `get_app_store_version_phased_release`, `create_app_store_version_phased_release`, `update_app_store_version_phased_release`, `delete_app_store_version_phased_release` |
+| TestFlight App Review | `get_beta_app_review_detail`, `update_beta_app_review_detail`, `list_beta_app_review_submissions`, `get_beta_app_review_submission`, `submit_build_for_beta_review` |
+| TestFlight build preparation | `list_beta_build_localizations`, `create_beta_build_localization`, `update_beta_build_localization`, `add_build_to_beta_groups` |
 | Age rating & categories | `get_age_rating_declaration`, `update_age_rating_declaration`, `list_app_categories`, `get_app_info_categories`, `update_app_info_categories` |
 | App price & availability | `list_territories`, `list_app_price_points`, `get_app_price_schedule`, `set_app_price_schedule`, `get_app_availability`, `set_app_availability`, `update_territory_availability` |
 | TestFlight | `list_beta_groups`, `list_group_testers`, `add_tester_to_group`, `remove_tester_from_group`, `list_beta_feedback_screenshots`, `get_beta_feedback_screenshot` |
@@ -76,6 +81,12 @@ claude mcp add app-store-connect \
 Notes:
 
 - Review submissions follow Apple's [version-based API workflow](https://developer.apple.com/documentation/appstoreconnectapi/migrating-in-app-purchase-metadata-to-v2): create or reuse a draft submission, add version items, then set `submitted: true`. A submission can contain up to 200 items.
+- To withdraw a submission waiting for review, use `list_review_submissions` with `state: WAITING_FOR_REVIEW` to find its ID, then pass that ID as `reviewSubmissionId` to `cancel_review_submission`. This withdraws the entire submission, including all its items. If Apple returns `CANCELING`, use `get_review_submission` to check progress. [Apple's cancellation guide](https://developer.apple.com/help/app-store-connect/manage-submissions-to-app-review/remove-a-submission-from-review)
+- For a submission with unresolved issues, list its items and correct their underlying metadata. Use `update_review_submission_item` with `action: resolve` for a corrected item or `action: remove` to remove it. Use `submit_review_submission` with the same submission ID when it is ready to resubmit.
+- `add_review_submission_item` accepts all 17 item relationships defined by Apple's OpenAPI 4.6.1. Use an existing resource ID for each item. Some resource families, such as Game Center and Custom Product Pages, are outside this server's authoring tools.
+- Upload supporting files to the version's App Review information with `upload_app_store_review_attachment`. Check processing with `get_app_store_review_attachment` before submitting. Review correspondence and its reply attachments are handled in the [App Review message interface](https://developer.apple.com/help/app-store-connect/manage-submissions-to-app-review/reply-to-app-review-messages). Use Apple's contact forms for [appeals](https://developer.apple.com/help/app-review/after-submitting-for-review/appeal-to-the-app-review-board) or expedited review.
+- `create_app_store_version` and `update_app_store_version` accept an explicit `reviewType` of `APP_STORE` or `NOTARIZATION`. Use `release_app_store_version` for a manually released App Store version in `PENDING_DEVELOPER_RELEASE`. Use `get_app_store_version` to check the resulting release state.
+- For TestFlight external review, check the build's review detail and What to Test notes, add it to the intended beta groups, and use `submit_build_for_beta_review` if it needs review. Use the Beta App Review submission tools to check the result. [Apple's external testing workflow](https://developer.apple.com/help/app-store-connect/test-a-beta-version/invite-external-testers)
 - `upload_build` uploads an existing signed `.ipa` or `.pkg` through Apple's Build Uploads API using the server's configured JWT. It does not build or sign the app. Supply the app ID, file path, platform, version string, and build number; it returns after Apple accepts the upload commit. Use `list_builds` later to check processing.
 - For app name and subtitle updates, `update_app_info_localization` accepts `appId` + `locale` and resolves the editable app info used by a pending version. This avoids accidentally updating the live read-only localization.
 - `upload_app_screenshot` handles the full reserve → upload → commit flow for a local PNG.

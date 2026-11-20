@@ -1,6 +1,8 @@
 // App Store Connect API Listing Types：年龄分级、分类、审核信息、版本属性、价格、销售范围
 
 export type AppStoreReleaseType = 'MANUAL' | 'AFTER_APPROVAL' | 'SCHEDULED';
+export const APP_STORE_REVIEW_TYPES = ['APP_STORE', 'NOTARIZATION'] as const;
+export type AppStoreReviewType = typeof APP_STORE_REVIEW_TYPES[number];
 
 export interface JsonApiResource {
   id: string;

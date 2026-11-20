@@ -7,6 +7,8 @@ import {
   AppStoreVersionLocalizationField,
   ListAppStoreVersionsResponse,
   AppStoreVersionCreateRequest,
+  APP_STORE_REVIEW_TYPES,
+  AppStoreReviewType,
   AppStoreVersionResponse,
   ListAppInfosResponse,
   ListAppInfoLocalizationsResponse,
@@ -15,7 +17,7 @@ import {
   AppInfoLocalizationUpdateRequest,
   AppInfoLocalizationField
 } from '../types/index.js';
-import { validateRequired, sanitizeLimit } from '../utils/index.js';
+import { validateRequired, validateEnum, sanitizeLimit } from '../utils/index.js';
 
 const EDITABLE_APP_INFO_STATES = [
   'PREPARE_FOR_SUBMISSION',
@@ -336,6 +338,7 @@ export class LocalizationHandlers {
     platform: 'IOS' | 'MAC_OS' | 'TV_OS' | 'VISION_OS';
     versionString: string;
     copyright?: string;
+    reviewType?: AppStoreReviewType;
     releaseType?: 'MANUAL' | 'AFTER_APPROVAL' | 'SCHEDULED';
     earliestReleaseDate?: string;
     buildId?: string;
@@ -344,13 +347,15 @@ export class LocalizationHandlers {
       appId, 
       platform, 
       versionString, 
-      copyright, 
+      copyright,
+      reviewType,
       releaseType, 
       earliestReleaseDate,
       buildId 
     } = args;
     
     validateRequired(args, ['appId', 'platform', 'versionString']);
+    validateEnum(reviewType, APP_STORE_REVIEW_TYPES, 'reviewType');
     
     // Validate version string format
     const versionRegex = /^\d+\.\d+(\.\d+)?$/;
@@ -376,6 +381,7 @@ export class LocalizationHandlers {
           platform,
           versionString,
           ...(copyright && { copyright }),
+          ...(reviewType !== undefined && { reviewType }),
           ...(releaseType && { releaseType }),
           ...(earliestReleaseDate && { earliestReleaseDate })
         },

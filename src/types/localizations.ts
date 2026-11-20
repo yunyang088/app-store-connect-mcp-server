@@ -117,6 +117,7 @@ export interface AppStoreVersionCreateRequest {
       platform: 'IOS' | 'MAC_OS' | 'TV_OS' | 'VISION_OS';
       versionString: string;
       copyright?: string;
+      reviewType?: import('./listing.js').AppStoreReviewType;
       releaseType?: 'MANUAL' | 'AFTER_APPROVAL' | 'SCHEDULED';
       earliestReleaseDate?: string; // ISO 8601 date string
     };

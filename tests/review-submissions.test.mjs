@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { ReviewSubmissionHandlers } from '../dist/src/handlers/reviewSubmissions.js';
+import { REVIEW_ITEM_TYPES, ReviewSubmissionHandlers } from '../dist/src/handlers/reviewSubmissions.js';
 import { VersionImageHandlers } from '../dist/src/handlers/versionImages.js';
 import { InAppPurchaseHandlers } from '../dist/src/handlers/inAppPurchases.js';
 import { validateReviewSubmissionToolArguments } from '../dist/src/tools/reviewSubmissions.js';
@@ -50,11 +50,58 @@ test('review submission helper creates, adds, and submits a version idempotently
   assert.equal(calls[4].body.data.attributes.submitted, true);
 });
 
+test('canceling a submission sends the Apple cancellation request and returns its current state', async () => {
+  const response = single('reviewSubmissions', 'submission', { state: 'CANCELING' });
+  const { calls, client } = fakeClient(() => response);
+  const handlers = new ReviewSubmissionHandlers(client);
+
+  assert.deepEqual(await handlers.cancelReviewSubmission({ reviewSubmissionId: 'submission' }), response);
+  assert.deepEqual(calls, [{
+    method: 'patch',
+    url: '/reviewSubmissions/submission',
+    body: {
+      data: { type: 'reviewSubmissions', id: 'submission', attributes: { canceled: true } }
+    },
+    params: undefined
+  }]);
+});
+
 test('review submission tools reject invalid item types and missing ids', () => {
   assert.throws(() => validateReviewSubmissionToolArguments('add_review_submission_item', {
     reviewSubmissionId: 'submission', itemType: 'subscription', itemId: 'version'
   }));
   assert.throws(() => validateReviewSubmissionToolArguments('submit_review_submission', {}));
+});
+
+test('review item resolution and removal use distinct PATCH flags', async () => {
+  const { client, calls } = fakeClient();
+  const handlers = new ReviewSubmissionHandlers(client);
+  for (const action of ['resolve', 'remove']) {
+    await handlers.updateReviewSubmissionItem({ reviewSubmissionItemId: 'item', action });
+  }
+  assert.deepEqual(calls.map(({ method, url, body }) => [method, url, body]), [
+    ['patch', '/reviewSubmissionItems/item', { data: { type: 'reviewSubmissionItems', id: 'item', attributes: { resolved: true } } }],
+    ['patch', '/reviewSubmissionItems/item', { data: { type: 'reviewSubmissionItems', id: 'item', attributes: { removed: true } } }]
+  ]);
+});
+
+test('review item relationships match Apple OpenAPI 4.6.1, including the experiment V2 resource type', async () => {
+  const { calls, client } = fakeClient();
+  const handlers = new ReviewSubmissionHandlers(client);
+  for (const itemType of REVIEW_ITEM_TYPES) {
+    const args = { reviewSubmissionId: 'submission', itemType, itemId: 'target' };
+    validateReviewSubmissionToolArguments('add_review_submission_item', args);
+    await handlers.addReviewSubmissionItem(args);
+  }
+  assert.equal(calls.length, 17);
+  for (const { body } of calls) {
+    const relationships = body.data.relationships;
+    const [relationship] = Object.keys(relationships).filter(key => key !== 'reviewSubmission');
+    const type = relationship === 'appStoreVersionExperimentV2' ? 'appStoreVersionExperiments' : `${relationship}s`;
+    assert.deepEqual(relationships[relationship].data, { type, id: 'target' });
+  }
+  await handlers.listReviewSubmissionItems({ reviewSubmissionId: 'submission', include: ['appEvent', 'appAssetLibraryImage'] });
+  assert.equal(calls.at(-1).params.include, 'appEvent,appAssetLibraryImage');
 });
 
 test('version image upload uses v2 reservation and uploaded-only commit', async () => {

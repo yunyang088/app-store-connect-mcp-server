@@ -11,9 +11,11 @@ import {
 import axios from 'axios';
 import { subscriptionTools, validateSubscriptionToolArguments } from './tools/subscriptions.js';
 import { reviewSubmissionTools, validateReviewSubmissionToolArguments } from './tools/reviewSubmissions.js';
+import { REVIEW_DETAIL_PROPERTIES, reviewWorkflowTools, validateReviewWorkflowToolArguments } from './tools/reviewWorkflow.js';
+import { ReviewWorkflowHandlers } from './handlers/reviewWorkflow.js';
 import { versionImageTools, validateVersionImageToolArguments } from './tools/versionImages.js';
 
-import { AppStoreConnectConfig } from './types/index.js';
+import { APP_STORE_REVIEW_TYPES, AppStoreConnectConfig } from './types/index.js';
 import { AppStoreConnectClient } from './services/index.js';
 import { 
   AppHandlers, 
@@ -59,17 +61,6 @@ const IAP_INCLUDES = [
   "promotedPurchase", "iapPriceSchedule", "inAppPurchaseAvailability", "offerCodes", "versions"
 ];
 
-const REVIEW_DETAIL_PROPERTIES = {
-  contactFirstName: { type: "string", description: "Contact first name" },
-  contactLastName: { type: "string", description: "Contact last name" },
-  contactPhone: { type: "string", description: "Contact phone, with country code, e.g. +1 555 0100" },
-  contactEmail: { type: "string", description: "Contact email" },
-  demoAccountRequired: { type: "boolean", description: "Whether App Review needs a demo account to sign in" },
-  demoAccountName: { type: "string", description: "Demo account user name" },
-  demoAccountPassword: { type: "string", description: "Demo account password" },
-  notes: { type: "string", description: "Notes for App Review" }
-};
-
 // Load environment variables
 const config: AppStoreConnectConfig = {
   keyId: process.env.APP_STORE_CONNECT_KEY_ID!,
@@ -94,6 +85,7 @@ class AppStoreConnectServer {
   private subscriptionHandlers: SubscriptionHandlers;
   private buildUploadHandlers: BuildUploadHandlers;
   private reviewSubmissionHandlers: ReviewSubmissionHandlers;
+  private reviewWorkflowHandlers: ReviewWorkflowHandlers;
   private versionImageHandlers: VersionImageHandlers;
 
   constructor() {
@@ -121,6 +113,7 @@ class AppStoreConnectServer {
     this.subscriptionHandlers = new SubscriptionHandlers(this.client);
     this.buildUploadHandlers = new BuildUploadHandlers(this.client);
     this.reviewSubmissionHandlers = new ReviewSubmissionHandlers(this.client);
+    this.reviewWorkflowHandlers = new ReviewWorkflowHandlers(this.client);
     this.versionImageHandlers = new VersionImageHandlers(this.client);
 
     this.setupHandlers();
@@ -130,6 +123,7 @@ class AppStoreConnectServer {
     const baseTools = [
         ...subscriptionTools.map(({ handler, ...definition }) => definition),
         ...reviewSubmissionTools.map(({ handler, ...definition }) => definition),
+        ...reviewWorkflowTools.map(({ handler, ...definition }) => definition),
         ...versionImageTools.map(({ handler, ...definition }) => definition),
         // App Management Tools
         {
@@ -374,6 +368,7 @@ class AppStoreConnectServer {
                 type: "string",
                 description: "Copyright text for this version (optional)"
               },
+              reviewType: { type: "string", enum: APP_STORE_REVIEW_TYPES, description: "App Store review or notarization (optional)" },
               releaseType: {
                 type: "string",
                 description: "How the app should be released",
@@ -1207,13 +1202,14 @@ class AppStoreConnectServer {
         },
         {
           name: "update_app_store_version",
-          description: "Update an app store version's attributes: version string, copyright, release type, earliest release date",
+          description: "Update an app store version's metadata, review type, or release settings.",
           inputSchema: {
             type: "object",
             properties: {
               appStoreVersionId: { type: "string", description: "The ID of the app store version" },
               versionString: { type: "string", description: "Version string, e.g. 1.0 (optional)" },
               copyright: { type: "string", description: "e.g. '2026 Your Name' (optional)" },
+              reviewType: { type: "string", enum: APP_STORE_REVIEW_TYPES, description: "App Store review or notarization (optional)" },
               releaseType: { type: "string", enum: ["MANUAL", "AFTER_APPROVAL", "SCHEDULED"], description: "How the version is released after approval (optional)" },
               earliestReleaseDate: { type: ["string", "null"], description: "ISO 8601 date-time, only with releaseType SCHEDULED (optional)" },
               downloadable: { type: "boolean", description: "Whether the version is downloadable (optional)" }
@@ -1278,7 +1274,7 @@ class AppStoreConnectServer {
         },
         {
           name: "submit_app_store_version_for_review",
-          description: "Submit an app store version for App Review (reviewSubmissions API): reuses the app's open READY_FOR_REVIEW submission or creates one, adds the version, then submits. The version needs a VALID build attached and complete metadata. This is irreversible from here; cancel in App Store Connect if needed.",
+          description: "Submit an app store version for App Review. Reuse the app's open READY_FOR_REVIEW submission or create one, add the version, then submit. The version needs a VALID build and complete metadata. Use cancel_review_submission with the returned reviewSubmissionId to withdraw the entire submission.",
           inputSchema: {
             type: "object",
             properties: {
@@ -1704,6 +1700,12 @@ class AppStoreConnectServer {
         if (reviewSubmissionTool) {
           validateReviewSubmissionToolArguments(request.params.name, args);
           return formatResponse(await this.reviewSubmissionHandlers[reviewSubmissionTool.handler](args as never));
+        }
+
+        const reviewWorkflowTool = reviewWorkflowTools.find(tool => tool.name === request.params.name);
+        if (reviewWorkflowTool) {
+          validateReviewWorkflowToolArguments(request.params.name, args);
+          return formatResponse(await this.reviewWorkflowHandlers[reviewWorkflowTool.handler](args as never));
         }
 
         const versionImageTool = versionImageTools.find(tool => tool.name === request.params.name);

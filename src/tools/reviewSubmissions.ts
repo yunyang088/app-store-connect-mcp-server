@@ -36,21 +36,40 @@ export const reviewSubmissionTools = [
   }, ['reviewSubmissionId']),
   tool('list_review_submission_items', 'listReviewSubmissionItems', 'List all items in a review submission.', {
     reviewSubmissionId: text('Review submission ID.'),
-    limit
+    limit,
+    include: { type: 'array', uniqueItems: true, items: enumeration(REVIEW_ITEM_TYPES, 'Related item type.') }
   }, ['reviewSubmissionId']),
   tool('create_review_submission', 'createReviewSubmission', 'Create a draft review submission for an app.', {
     appId: text('App ID.'),
     platform: enumeration(REVIEW_PLATFORMS, 'App platform.')
   }, ['appId']),
-  tool('add_review_submission_item', 'addReviewSubmissionItem', 'Add an app version or monetization metadata version to a draft submission.', {
+  tool('add_review_submission_item', 'addReviewSubmissionItem', 'Add an existing reviewable item to a draft submission.', {
     reviewSubmissionId: text('Review submission ID.'),
-    itemType: enumeration(REVIEW_ITEM_TYPES, 'Version resource type.'),
-    itemId: text('Version resource ID.')
+    itemType: enumeration(REVIEW_ITEM_TYPES, 'Reviewable item type.'),
+    itemId: text('ID of the selected reviewable resource.')
   }, ['reviewSubmissionId', 'itemType', 'itemId']),
   tool('remove_review_submission_item', 'removeReviewSubmissionItem', 'Remove an item from a draft review submission.', {
     reviewSubmissionItemId: text('Review submission item ID.')
   }, ['reviewSubmissionItemId']),
-  tool('submit_review_submission', 'submitReviewSubmission', 'Submit a draft review submission to App Review.', {
+  tool('update_review_submission_item', 'updateReviewSubmissionItem', 'Mark a rejected item as resolved after correcting it, or remove an item from an existing submission when Apple permits it. This does not resubmit the submission.', {
+    reviewSubmissionItemId: text('Review submission item ID from list_review_submission_items.'),
+    action: enumeration(['resolve', 'remove'], 'Action to take on the item.')
+  }, ['reviewSubmissionItemId', 'action']),
+  tool('update_review_submission_platform', 'updateReviewSubmissionPlatform', 'Change the platform of an existing review submission when Apple permits it.', {
+    reviewSubmissionId: text('Review submission ID.'),
+    platform: enumeration(REVIEW_PLATFORMS, 'App platform.')
+  }, ['reviewSubmissionId', 'platform']),
+  tool('get_review_actor', 'getReviewActor', 'Read who submitted or last updated a review submission using its actor ID.', {
+    actorId: text('Actor ID from the submission.')
+  }, ['actorId']),
+  tool('list_review_actors', 'listReviewActors', 'Look up multiple review actors by their IDs.', {
+    actorIds: { type: 'array', minItems: 1, maxItems: 200, uniqueItems: true, items: text('Actor ID from a submission.') },
+    limit
+  }, ['actorIds']),
+  tool('submit_review_submission', 'submitReviewSubmission', 'Submit a draft review submission or resubmit one after its issues have been resolved.', {
+    reviewSubmissionId: text('Review submission ID.')
+  }, ['reviewSubmissionId']),
+  tool('cancel_review_submission', 'cancelReviewSubmission', 'Withdraw an entire review submission and all its items. Use the submission ID from list_review_submissions. Apple checks whether the current state allows cancellation. If Apple returns CANCELING, check the status with get_review_submission.', {
     reviewSubmissionId: text('Review submission ID.')
   }, ['reviewSubmissionId'])
 ];

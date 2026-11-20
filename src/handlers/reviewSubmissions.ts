@@ -1,29 +1,36 @@
 import { AppStoreConnectClient } from '../services/index.js';
 import { JsonApiListResponse, JsonApiSingleResponse } from '../types/index.js';
-import { sanitizeLimit, validateRequired } from '../utils/index.js';
+import { sanitizeLimit, validateEnum, validateRequired } from '../utils/index.js';
 
 export const REVIEW_PLATFORMS = ['IOS', 'MAC_OS', 'TV_OS', 'VISION_OS'] as const;
 export const REVIEW_SUBMISSION_STATES = [
   'READY_FOR_REVIEW', 'WAITING_FOR_REVIEW', 'IN_REVIEW', 'UNRESOLVED_ISSUES',
   'CANCELING', 'COMPLETING', 'COMPLETE'
 ] as const;
-export const REVIEW_ITEM_TYPES = [
-  'appStoreVersion',
-  'inAppPurchaseVersion',
-  'subscriptionVersion',
-  'subscriptionGroupVersion'
-] as const;
-
 export type ReviewPlatform = typeof REVIEW_PLATFORMS[number];
 export type ReviewSubmissionState = typeof REVIEW_SUBMISSION_STATES[number];
-export type ReviewItemType = typeof REVIEW_ITEM_TYPES[number];
 
-const itemTypeToVersionType: Record<ReviewItemType, string> = {
+const reviewItemResources = {
   appStoreVersion: 'appStoreVersions',
+  appCustomProductPageVersion: 'appCustomProductPageVersions',
+  appStoreVersionExperiment: 'appStoreVersionExperiments',
+  appStoreVersionExperimentV2: 'appStoreVersionExperiments',
+  appEvent: 'appEvents',
+  appAssetLibraryImage: 'appAssetLibraryImages',
+  appAssetLibraryVideo: 'appAssetLibraryVideos',
+  backgroundAssetVersion: 'backgroundAssetVersions',
+  gameCenterAchievementVersion: 'gameCenterAchievementVersions',
+  gameCenterActivityVersion: 'gameCenterActivityVersions',
+  gameCenterChallengeVersion: 'gameCenterChallengeVersions',
+  gameCenterLeaderboardSetVersion: 'gameCenterLeaderboardSetVersions',
+  gameCenterLeaderboardVersion: 'gameCenterLeaderboardVersions',
   inAppPurchaseVersion: 'inAppPurchaseVersions',
   subscriptionVersion: 'subscriptionVersions',
-  subscriptionGroupVersion: 'subscriptionGroupVersions'
-};
+  subscriptionGroupVersion: 'subscriptionGroupVersions',
+  retentionMessageVersion: 'retentionMessageVersions'
+} as const;
+export type ReviewItemType = keyof typeof reviewItemResources;
+export const REVIEW_ITEM_TYPES = Object.keys(reviewItemResources) as ReviewItemType[];
 
 export class ReviewSubmissionHandlers {
   constructor(private client: AppStoreConnectClient) {}
@@ -68,10 +75,11 @@ export class ReviewSubmissionHandlers {
     });
   }
 
-  async listReviewSubmissionItems(args: { reviewSubmissionId: string; limit?: number }) {
+  async listReviewSubmissionItems(args: { reviewSubmissionId: string; limit?: number; include?: ReviewItemType[] }) {
     validateRequired(args, ['reviewSubmissionId']);
     return this.all(`/reviewSubmissions/${encodeURIComponent(args.reviewSubmissionId)}/items`, {
-      limit: sanitizeLimit(args.limit ?? 200)
+      limit: sanitizeLimit(args.limit ?? 200),
+      ...(args.include?.length && { include: args.include.join(',') })
     });
   }
 
@@ -88,7 +96,7 @@ export class ReviewSubmissionHandlers {
 
   async addReviewSubmissionItem(args: { reviewSubmissionId: string; itemType: ReviewItemType; itemId: string }) {
     validateRequired(args, ['reviewSubmissionId', 'itemType', 'itemId']);
-    const type = itemTypeToVersionType[args.itemType];
+    const type = reviewItemResources[args.itemType];
     return this.client.post<JsonApiSingleResponse>('/reviewSubmissionItems', {
       data: {
         type: 'reviewSubmissionItems',
@@ -106,13 +114,50 @@ export class ReviewSubmissionHandlers {
     return { success: true, reviewSubmissionItemId: args.reviewSubmissionItemId };
   }
 
+  async updateReviewSubmissionItem(args: { reviewSubmissionItemId: string; action: 'resolve' | 'remove' }) {
+    validateRequired(args, ['reviewSubmissionItemId', 'action']);
+    validateEnum(args.action, ['resolve', 'remove'], 'action');
+    const id = args.reviewSubmissionItemId;
+    const attributes = args.action === 'resolve' ? { resolved: true } : { removed: true };
+    return this.client.patch<JsonApiSingleResponse>(`/reviewSubmissionItems/${encodeURIComponent(id)}`, {
+      data: { type: 'reviewSubmissionItems', id, attributes }
+    });
+  }
+
+  async getReviewActor(args: { actorId: string }) {
+    validateRequired(args, ['actorId']);
+    return this.client.get<JsonApiSingleResponse>(`/actors/${encodeURIComponent(args.actorId)}`);
+  }
+
+  async listReviewActors(args: { actorIds: string[]; limit?: number }) {
+    validateRequired(args, ['actorIds']);
+    return this.client.get<JsonApiListResponse>('/actors', {
+      'filter[id]': args.actorIds.join(','),
+      limit: sanitizeLimit(args.limit)
+    });
+  }
+
   async submitReviewSubmission(args: { reviewSubmissionId: string }) {
     validateRequired(args, ['reviewSubmissionId']);
-    return this.client.patch<JsonApiSingleResponse>(`/reviewSubmissions/${encodeURIComponent(args.reviewSubmissionId)}`, {
+    return this.updateReviewSubmission(args.reviewSubmissionId, { submitted: true });
+  }
+
+  async cancelReviewSubmission(args: { reviewSubmissionId: string }) {
+    validateRequired(args, ['reviewSubmissionId']);
+    return this.updateReviewSubmission(args.reviewSubmissionId, { canceled: true });
+  }
+
+  async updateReviewSubmissionPlatform(args: { reviewSubmissionId: string; platform: ReviewPlatform }) {
+    validateRequired(args, ['reviewSubmissionId', 'platform']);
+    return this.updateReviewSubmission(args.reviewSubmissionId, { platform: args.platform });
+  }
+
+  private updateReviewSubmission(reviewSubmissionId: string, attributes: { submitted: true } | { canceled: true } | { platform: ReviewPlatform }) {
+    return this.client.patch<JsonApiSingleResponse>(`/reviewSubmissions/${encodeURIComponent(reviewSubmissionId)}`, {
       data: {
         type: 'reviewSubmissions',
-        id: args.reviewSubmissionId,
-        attributes: { submitted: true }
+        id: reviewSubmissionId,
+        attributes
       }
     });
   }

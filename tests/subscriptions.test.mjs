@@ -11,6 +11,7 @@ import { fileURLToPath } from 'node:url';
 import { SubscriptionHandlers } from '../dist/src/handlers/subscriptions.js';
 import { subscriptionTools, validateSubscriptionToolArguments } from '../dist/src/tools/subscriptions.js';
 import { reviewSubmissionTools, validateReviewSubmissionToolArguments } from '../dist/src/tools/reviewSubmissions.js';
+import { reviewWorkflowTools } from '../dist/src/tools/reviewWorkflow.js';
 import { versionImageTools, validateVersionImageToolArguments } from '../dist/src/tools/versionImages.js';
 
 // Independent request contracts extracted from Apple's 4.5.1 OpenAPI specification.
@@ -284,7 +285,7 @@ test('the stdio server registers shipping tools, rejects removed reports, and va
     try {
       await client.connect(transport);
       const { tools } = await client.listTools();
-      assert.equal(tools.length, 76 + subscriptionTools.length + reviewSubmissionTools.length + versionImageTools.length + 1);
+      assert.equal(tools.length, 76 + subscriptionTools.length + reviewSubmissionTools.length + reviewWorkflowTools.length + versionImageTools.length + 1);
       assert.equal(tools.some(tool => /analytics|sales_report|finance_report/.test(tool.name)), false);
       assert.equal(client.getServerVersion().version, '1.7.0');
       for (const tool of subscriptionTools) {
@@ -293,7 +294,7 @@ test('the stdio server registers shipping tools, rejects removed reports, and va
         assert.equal('handler' in registered, false);
         assert.equal(registered.inputSchema.additionalProperties, false);
       }
-      for (const tool of [...reviewSubmissionTools, ...versionImageTools]) {
+      for (const tool of [...reviewSubmissionTools, ...reviewWorkflowTools, ...versionImageTools]) {
         const registered = tools.find(item => item.name === tool.name);
         assert.ok(registered, tool.name);
         assert.equal('handler' in registered, false);
@@ -301,6 +302,9 @@ test('the stdio server registers shipping tools, rejects removed reports, and va
       }
       await assert.rejects(client.callTool({ name: 'create_subscription', arguments: { ...cases.create_subscription, subscriptionPeriod: 'MONTHLY' } }), error => error.code === -32602);
       await assert.rejects(client.callTool({ name: 'set_subscription_price', arguments: { ...cases.set_subscription_price, preserveCurrentPrice: 'false' } }), error => error.code === -32602);
+      await assert.rejects(client.callTool({ name: 'cancel_review_submission', arguments: {} }), error => error.code === -32602);
+      await assert.rejects(client.callTool({ name: 'update_review_submission_item', arguments: { reviewSubmissionItemId: 'item', action: 'delete' } }), error => error.code === -32602);
+      await assert.rejects(client.callTool({ name: 'release_app_store_version', arguments: { buildId: 'build' } }), error => error.code === -32602);
       for (const name of ['download_sales_report', 'download_finance_report', 'create_analytics_report_request', 'list_analytics_reports', 'list_analytics_report_requests', 'list_analytics_report_instances', 'list_analytics_report_segments', 'download_analytics_report_segment']) {
         await assert.rejects(client.callTool({ name, arguments: {} }), error => error.code === -32601);
       }

@@ -1,14 +1,16 @@
 import { AppStoreConnectClient, API_V2_BASE } from '../services/index.js';
 import {
   AppCategoryRelationships,
+  APP_STORE_REVIEW_TYPES,
   AppStoreReleaseType,
   AppStoreReviewDetailAttributes,
+  AppStoreReviewType,
   JsonApiListResponse,
   JsonApiSingleResponse,
   ListTerritoriesResponse,
   TerritoryAvailabilityAttributes
 } from '../types/index.js';
-import { validateRequired, fetchAllPages, fetchAllTerritoryIds, resolveTerritoryIds } from '../utils/index.js';
+import { validateRequired, validateEnum, fetchAllPages, fetchAllTerritoryIds, resolveTerritoryIds } from '../utils/index.js';
 import { resolveEditableAppInfoId } from './localizations.js';
 import { ReviewSubmissionHandlers } from './reviewSubmissions.js';
 
@@ -184,12 +186,14 @@ export class ListingHandlers {
     appStoreVersionId: string;
     versionString?: string;
     copyright?: string;
+    reviewType?: AppStoreReviewType;
     releaseType?: AppStoreReleaseType;
     earliestReleaseDate?: string | null;
     downloadable?: boolean;
   }): Promise<JsonApiSingleResponse> {
-    const { appStoreVersionId, releaseType, earliestReleaseDate } = args;
+    const { appStoreVersionId, reviewType, releaseType, earliestReleaseDate } = args;
     validateRequired(args, ['appStoreVersionId']);
+    validateEnum(reviewType, APP_STORE_REVIEW_TYPES, 'reviewType');
 
     if (earliestReleaseDate) {
       if (isNaN(new Date(earliestReleaseDate).getTime())) {
@@ -200,9 +204,9 @@ export class ListingHandlers {
       }
     }
 
-    const attributes = pick(args, ['versionString', 'copyright', 'releaseType', 'earliestReleaseDate', 'downloadable']);
+    const attributes = pick(args, ['versionString', 'copyright', 'reviewType', 'releaseType', 'earliestReleaseDate', 'downloadable']);
     if (!Object.keys(attributes).length) {
-      throw new Error('At least one of versionString, copyright, releaseType, earliestReleaseDate or downloadable is required');
+      throw new Error('At least one of versionString, copyright, reviewType, releaseType, earliestReleaseDate or downloadable is required');
     }
     return this.client.patch<JsonApiSingleResponse>(`/appStoreVersions/${appStoreVersionId}`, {
       data: { type: 'appStoreVersions', id: appStoreVersionId, attributes }
