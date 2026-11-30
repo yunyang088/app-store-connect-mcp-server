@@ -22,7 +22,7 @@ function fakeClient(respond) {
 
 test('custom product page lifecycle uses version-scoped localizations and non-deprecated placements', async () => {
   const { calls, handlers } = fakeClient();
-  await handlers.createCustomProductPage({ appId: 'app', name: 'Holiday' });
+  await handlers.createCustomProductPage({ appId: 'app', name: 'Holiday', locale: 'en-US', promotionalText: 'Holiday', deepLink: 'myapp://holiday' });
   await handlers.createCustomProductPageVersion({ customProductPageId: 'page', deepLink: 'myapp://holiday' });
   await handlers.createCustomProductPageLocalization({ customProductPageVersionId: 'version', locale: 'en-US', promotionalText: 'Holiday' });
   await handlers.listCustomProductPageLocalizations({ customProductPageVersionId: 'version' });
@@ -37,6 +37,31 @@ test('custom product page lifecycle uses version-scoped localizations and non-de
   assert.deepEqual(calls[2].body.data.relationships.appCustomProductPageVersion.data, {
     type: 'appCustomProductPageVersions', id: 'version'
   });
+});
+
+test('custom product page creation includes the initial version relationship and inline localization', async () => {
+  const { calls, handlers } = fakeClient();
+  await handlers.createCustomProductPage({ appId: 'app', name: 'Holiday', locale: 'en-US' });
+  const request = calls[0].body;
+  assert.deepEqual(request.data.relationships.appCustomProductPageVersions.data, [
+    { type: 'appCustomProductPageVersions', id: '${custom-product-page-version}' }
+  ]);
+  assert.deepEqual(request.included, [
+    {
+      type: 'appCustomProductPageVersions',
+      id: '${custom-product-page-version}',
+      relationships: {
+        appCustomProductPageLocalizations: {
+          data: [{ type: 'appCustomProductPageLocalizations', id: '${custom-product-page-localization}' }]
+        }
+      }
+    },
+    {
+      type: 'appCustomProductPageLocalizations',
+      id: '${custom-product-page-localization}',
+      attributes: { locale: 'en-US' }
+    }
+  ]);
 });
 
 test('custom product page keyword relationships use appKeywords linkage', async () => {
@@ -56,8 +81,8 @@ test('custom product page keyword relationships use appKeywords linkage', async 
 });
 
 test('custom product page tool validation rejects unknown fields', () => {
-  validateCustomProductPageToolArguments('create_custom_product_page', { appId: 'app', name: 'Holiday' });
+  validateCustomProductPageToolArguments('create_custom_product_page', { appId: 'app', name: 'Holiday', locale: 'en-US' });
   assert.throws(() => validateCustomProductPageToolArguments('create_custom_product_page', {
-    appId: 'app', name: 'Holiday', unexpected: true
+    appId: 'app', name: 'Holiday', locale: 'en-US', unexpected: true
   }));
 });

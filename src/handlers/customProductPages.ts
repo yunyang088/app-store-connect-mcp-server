@@ -33,11 +33,19 @@ export class CustomProductPageHandlers {
   async createCustomProductPage(args: {
     appId: string;
     name: string;
+    locale: string;
+    promotionalText?: string | null;
+    deepLink?: string | null;
     appStoreVersionTemplateId?: string;
     customProductPageTemplateId?: string;
   }) {
-    validateRequired(args, ['appId', 'name']);
-    const relationships: Record<string, unknown> = { app: ref('apps', args.appId) };
+    validateRequired(args, ['appId', 'name', 'locale']);
+    const versionId = '${custom-product-page-version}';
+    const localizationId = '${custom-product-page-localization}';
+    const relationships: Record<string, unknown> = {
+      app: ref('apps', args.appId),
+      appCustomProductPageVersions: { data: [{ type: 'appCustomProductPageVersions', id: versionId }] }
+    };
     if (args.appStoreVersionTemplateId) relationships.appStoreVersionTemplate = ref('appStoreVersions', args.appStoreVersionTemplateId);
     if (args.customProductPageTemplateId) relationships.customProductPageTemplate = ref('appCustomProductPages', args.customProductPageTemplateId);
     return this.client.post<JsonApiSingleResponse>('/appCustomProductPages', {
@@ -45,7 +53,27 @@ export class CustomProductPageHandlers {
         type: 'appCustomProductPages',
         attributes: { name: args.name },
         relationships
-      }
+      },
+      included: [
+        {
+          type: 'appCustomProductPageVersions',
+          id: versionId,
+          ...(args.deepLink !== undefined && { attributes: { deepLink: args.deepLink } }),
+          relationships: {
+            appCustomProductPageLocalizations: {
+              data: [{ type: 'appCustomProductPageLocalizations', id: localizationId }]
+            }
+          }
+        },
+        {
+          type: 'appCustomProductPageLocalizations',
+          id: localizationId,
+          attributes: {
+            locale: args.locale,
+            ...(args.promotionalText !== undefined && { promotionalText: args.promotionalText })
+          }
+        }
+      ]
     });
   }
 
