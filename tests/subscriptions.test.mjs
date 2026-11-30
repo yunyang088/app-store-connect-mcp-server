@@ -14,6 +14,7 @@ import { reviewSubmissionTools, validateReviewSubmissionToolArguments } from '..
 import { reviewWorkflowTools } from '../dist/src/tools/reviewWorkflow.js';
 import { versionImageTools, validateVersionImageToolArguments } from '../dist/src/tools/versionImages.js';
 import { customProductPageTools } from '../dist/src/tools/customProductPages.js';
+import { appEventTools } from '../dist/src/tools/appEvents.js';
 
 // Independent request contracts extracted from Apple's 4.5.1 OpenAPI specification.
 function jsonSchema(value) {
@@ -286,7 +287,7 @@ test('the stdio server registers shipping tools, rejects removed reports, and va
     try {
       await client.connect(transport);
       const { tools } = await client.listTools();
-      assert.equal(tools.length, 76 + subscriptionTools.length + reviewSubmissionTools.length + reviewWorkflowTools.length + versionImageTools.length + customProductPageTools.length + 1);
+      assert.equal(tools.length, 76 + subscriptionTools.length + reviewSubmissionTools.length + reviewWorkflowTools.length + versionImageTools.length + customProductPageTools.length + appEventTools.length + 1);
       assert.equal(tools.some(tool => /analytics|sales_report|finance_report/.test(tool.name)), false);
       assert.equal(client.getServerVersion().version, '1.7.0');
       for (const tool of subscriptionTools) {
@@ -295,7 +296,7 @@ test('the stdio server registers shipping tools, rejects removed reports, and va
         assert.equal('handler' in registered, false);
         assert.equal(registered.inputSchema.additionalProperties, false);
       }
-      for (const tool of [...reviewSubmissionTools, ...reviewWorkflowTools, ...versionImageTools, ...customProductPageTools]) {
+      for (const tool of [...reviewSubmissionTools, ...reviewWorkflowTools, ...versionImageTools, ...customProductPageTools, ...appEventTools]) {
         const registered = tools.find(item => item.name === tool.name);
         assert.ok(registered, tool.name);
         assert.equal('handler' in registered, false);

@@ -73,6 +73,8 @@ Verify local files before upload: format, dimensions, intended locale, text, and
 
 For Custom Product Pages, use `create_custom_product_page`, create an editable version, create one localization per locale, and attach Asset Library placements to that localization. Use `list_custom_product_page_versions` to select a version in `PREPARE_FOR_SUBMISSION` before editing metadata. Add the version to a Review Submission with `add_review_submission_item` using `appCustomProductPageVersion`.
 
+For In-App Events, create the event, add localized name and descriptions, then upload Asset Library media and attach placements with `EVENT_CARD_ASSET` or `EVENT_DETAILS_PAGE_ASSET`. Use `list_app_event_placements` to verify the localization. Submit the event with `add_review_submission_item` using `appEvent`.
+
 iPhone Duo screenshots use Asset Library placement type `APP_SCREENSHOT` and group `IPHONE_DUO_PROFILE`, rather than a fabricated legacy screenshot display type. Confirm the group remains present in live reference data.
 
 ## Purchases, price, and availability

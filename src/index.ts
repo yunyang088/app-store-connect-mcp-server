@@ -15,6 +15,7 @@ import { REVIEW_DETAIL_PROPERTIES, reviewWorkflowTools, validateReviewWorkflowTo
 import { ReviewWorkflowHandlers } from './handlers/reviewWorkflow.js';
 import { versionImageTools, validateVersionImageToolArguments } from './tools/versionImages.js';
 import { customProductPageTools, validateCustomProductPageToolArguments } from './tools/customProductPages.js';
+import { appEventTools, validateAppEventToolArguments } from './tools/appEvents.js';
 
 import { APP_STORE_REVIEW_TYPES, AppStoreConnectConfig } from './types/index.js';
 import { AppStoreConnectClient } from './services/index.js';
@@ -34,7 +35,8 @@ import {
   BuildUploadHandlers,
   ReviewSubmissionHandlers,
   VersionImageHandlers,
-  CustomProductPageHandlers
+  CustomProductPageHandlers,
+  AppEventHandlers
 } from './handlers/index.js';
 
 const ASSET_PLACEMENT_TYPES = [
@@ -90,6 +92,7 @@ class AppStoreConnectServer {
   private reviewWorkflowHandlers: ReviewWorkflowHandlers;
   private versionImageHandlers: VersionImageHandlers;
   private customProductPageHandlers: CustomProductPageHandlers;
+  private appEventHandlers: AppEventHandlers;
 
   constructor() {
     this.server = new Server({
@@ -119,6 +122,7 @@ class AppStoreConnectServer {
     this.reviewWorkflowHandlers = new ReviewWorkflowHandlers(this.client);
     this.versionImageHandlers = new VersionImageHandlers(this.client);
     this.customProductPageHandlers = new CustomProductPageHandlers(this.client);
+    this.appEventHandlers = new AppEventHandlers(this.client);
 
     this.setupHandlers();
   }
@@ -130,6 +134,7 @@ class AppStoreConnectServer {
         ...reviewWorkflowTools.map(({ handler, ...definition }) => definition),
         ...versionImageTools.map(({ handler, ...definition }) => definition),
         ...customProductPageTools.map(({ handler, ...definition }) => definition),
+        ...appEventTools.map(({ handler, ...definition }) => definition),
         // App Management Tools
         {
           name: "list_apps",
@@ -1723,6 +1728,12 @@ class AppStoreConnectServer {
         if (customProductPageTool) {
           validateCustomProductPageToolArguments(request.params.name, args);
           return formatResponse(await this.customProductPageHandlers[customProductPageTool.handler](args as never));
+        }
+
+        const appEventTool = appEventTools.find(tool => tool.name === request.params.name);
+        if (appEventTool) {
+          validateAppEventToolArguments(request.params.name, args);
+          return formatResponse(await this.appEventHandlers[appEventTool.handler](args as never));
         }
 
         switch (request.params.name) {

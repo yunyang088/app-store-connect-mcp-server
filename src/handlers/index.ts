@@ -14,3 +14,4 @@ export { BuildUploadHandlers } from './buildUploads.js';
 export { ReviewSubmissionHandlers } from './reviewSubmissions.js';
 export { VersionImageHandlers } from './versionImages.js';
 export { CustomProductPageHandlers } from './customProductPages.js';
+export { AppEventHandlers } from './appEvents.js';
