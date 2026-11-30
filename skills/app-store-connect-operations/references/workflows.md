@@ -69,7 +69,9 @@ Verify local files before upload: format, dimensions, intended locale, text, and
 2. Call `upload_asset_library_media`. Use category `CREATIVE_ASSETS` for product page/search creative assets, or `APP_SCREENSHOTS_AND_PREVIEWS` for screenshots/previews.
 3. Inspect returned `state`, `stateDetails`, and `specId` when present. The handler has a bounded processing wait and can return a still-pending asset. Re-list pending media; do not upload duplicates to poll status.
 4. Call `create_asset_placement` with exactly one media ID and one target localization. Product page header and search assets use placement types `PRODUCT_PAGE_HEADER_ASSET` and `APP_STORE_SEARCH_RESULTS_ASSET`. Discover valid groups from reference data.
-5. Use `list_asset_placements` to verify the media is attached to the intended localization and group. Uploading into the library alone does not publish it on a product page.
+5. Use `list_asset_placements` or `list_custom_product_page_placements` to verify the media is attached to the intended localization and group. Uploading into the library alone does not publish it on a product page.
+
+For Custom Product Pages, use `create_custom_product_page`, create an editable version, create one localization per locale, and attach Asset Library placements to that localization. Use `list_custom_product_page_versions` to select a version in `PREPARE_FOR_SUBMISSION` before editing metadata. Add the version to a Review Submission with `add_review_submission_item` using `appCustomProductPageVersion`.
 
 iPhone Duo screenshots use Asset Library placement type `APP_SCREENSHOT` and group `IPHONE_DUO_PROFILE`, rather than a fabricated legacy screenshot display type. Confirm the group remains present in live reference data.
 

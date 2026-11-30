@@ -14,6 +14,7 @@ import { reviewSubmissionTools, validateReviewSubmissionToolArguments } from './
 import { REVIEW_DETAIL_PROPERTIES, reviewWorkflowTools, validateReviewWorkflowToolArguments } from './tools/reviewWorkflow.js';
 import { ReviewWorkflowHandlers } from './handlers/reviewWorkflow.js';
 import { versionImageTools, validateVersionImageToolArguments } from './tools/versionImages.js';
+import { customProductPageTools, validateCustomProductPageToolArguments } from './tools/customProductPages.js';
 
 import { APP_STORE_REVIEW_TYPES, AppStoreConnectConfig } from './types/index.js';
 import { AppStoreConnectClient } from './services/index.js';
@@ -32,7 +33,8 @@ import {
   SubscriptionHandlers,
   BuildUploadHandlers,
   ReviewSubmissionHandlers,
-  VersionImageHandlers
+  VersionImageHandlers,
+  CustomProductPageHandlers
 } from './handlers/index.js';
 
 const ASSET_PLACEMENT_TYPES = [
@@ -87,6 +89,7 @@ class AppStoreConnectServer {
   private reviewSubmissionHandlers: ReviewSubmissionHandlers;
   private reviewWorkflowHandlers: ReviewWorkflowHandlers;
   private versionImageHandlers: VersionImageHandlers;
+  private customProductPageHandlers: CustomProductPageHandlers;
 
   constructor() {
     this.server = new Server({
@@ -115,6 +118,7 @@ class AppStoreConnectServer {
     this.reviewSubmissionHandlers = new ReviewSubmissionHandlers(this.client);
     this.reviewWorkflowHandlers = new ReviewWorkflowHandlers(this.client);
     this.versionImageHandlers = new VersionImageHandlers(this.client);
+    this.customProductPageHandlers = new CustomProductPageHandlers(this.client);
 
     this.setupHandlers();
   }
@@ -125,6 +129,7 @@ class AppStoreConnectServer {
         ...reviewSubmissionTools.map(({ handler, ...definition }) => definition),
         ...reviewWorkflowTools.map(({ handler, ...definition }) => definition),
         ...versionImageTools.map(({ handler, ...definition }) => definition),
+        ...customProductPageTools.map(({ handler, ...definition }) => definition),
         // App Management Tools
         {
           name: "list_apps",
@@ -1712,6 +1717,12 @@ class AppStoreConnectServer {
         if (versionImageTool) {
           validateVersionImageToolArguments(request.params.name, args);
           return formatResponse(await this.versionImageHandlers[versionImageTool.handler](args as never));
+        }
+
+        const customProductPageTool = customProductPageTools.find(tool => tool.name === request.params.name);
+        if (customProductPageTool) {
+          validateCustomProductPageToolArguments(request.params.name, args);
+          return formatResponse(await this.customProductPageHandlers[customProductPageTool.handler](args as never));
         }
 
         switch (request.params.name) {
