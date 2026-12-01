@@ -2,6 +2,16 @@ import { AppStoreConnectClient } from '../services/index.js';
 import { ListAppsResponse, AppInfoResponse, AppIncludeOptions } from '../types/index.js';
 import { validateRequired, sanitizeLimit } from '../utils/index.js';
 
+type AppKeywordsResponse = {
+  data: Array<{
+    type: 'appKeywords';
+    id: string;
+    attributes?: { keyword?: string; locale?: string };
+  }>;
+  links?: Record<string, unknown>;
+  meta?: Record<string, unknown>;
+};
+
 export class AppHandlers {
   constructor(private client: AppStoreConnectClient) {}
 
@@ -36,6 +46,14 @@ export class AppHandlers {
     }
 
     return this.client.get<AppInfoResponse>(`/apps/${appId}`, params);
+  }
+
+  async listAppSearchKeywords(args: { appId: string; limit?: number }): Promise<AppKeywordsResponse> {
+    validateRequired(args, ['appId']);
+    return this.client.get<AppKeywordsResponse>(
+      `/apps/${encodeURIComponent(args.appId)}/searchKeywords`,
+      { limit: sanitizeLimit(args.limit) }
+    );
   }
 
   async findAppByBundleId(bundleId: string): Promise<{ id: string; attributes: { bundleId: string; name: string; sku: string; primaryLocale: string } } | null> {

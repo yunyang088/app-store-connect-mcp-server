@@ -152,6 +152,26 @@ class AppStoreConnectServer {
           }
         },
         {
+          name: "list_app_search_keywords",
+          description: "List the existing App Store search keyword resources for an app. Use the returned appKeywords IDs when linking a Custom Product Page.",
+          inputSchema: {
+            type: "object",
+            properties: {
+              appId: {
+                type: "string",
+                description: "The ID of the app"
+              },
+              limit: {
+                type: "number",
+                description: "Maximum number of keywords to return (default: 100)",
+                minimum: 1,
+                maximum: 200
+              }
+            },
+            required: ["appId"]
+          }
+        },
+        {
           name: "get_app_info",
           description: "Get detailed information about a specific app",
           inputSchema: {
@@ -1741,6 +1761,9 @@ class AppStoreConnectServer {
           case "list_apps":
             const appsData = await this.appHandlers.listApps(args as any);
             return formatResponse(appsData);
+
+          case "list_app_search_keywords":
+            return formatResponse(await this.appHandlers.listAppSearchKeywords(args as any));
           
           case "get_app_info":
             const appInfo = await this.appHandlers.getAppInfo(args as any);

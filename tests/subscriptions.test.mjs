@@ -287,8 +287,9 @@ test('the stdio server registers shipping tools, rejects removed reports, and va
     try {
       await client.connect(transport);
       const { tools } = await client.listTools();
-      assert.equal(tools.length, 76 + subscriptionTools.length + reviewSubmissionTools.length + reviewWorkflowTools.length + versionImageTools.length + customProductPageTools.length + appEventTools.length + 1);
+      assert.equal(tools.length, 76 + subscriptionTools.length + reviewSubmissionTools.length + reviewWorkflowTools.length + versionImageTools.length + customProductPageTools.length + appEventTools.length + 2);
       assert.equal(tools.some(tool => /analytics|sales_report|finance_report/.test(tool.name)), false);
+      assert.ok(tools.some(tool => tool.name === 'list_app_search_keywords'));
       assert.equal(client.getServerVersion().version, '1.8.0');
       for (const tool of subscriptionTools) {
         const registered = tools.find(item => item.name === tool.name);

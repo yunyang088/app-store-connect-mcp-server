@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { LocalizationHandlers } from '../dist/src/handlers/localizations.js';
+import { AppHandlers } from '../dist/src/handlers/apps.js';
 
 const resource = (type, id, attributes = {}, relationships = {}) => ({ type, id, attributes, relationships });
 
@@ -52,4 +53,17 @@ test('updateAppInfoLocalization keeps direct localization ID compatibility', asy
 
   assert.equal(calls.length, 1);
   assert.equal(calls[0].url, '/appInfoLocalizations/direct-id');
+});
+
+test('listAppSearchKeywords uses the app searchKeywords collection', async () => {
+  const calls = [];
+  const handlers = new AppHandlers({
+    get: async (url, params) => {
+      calls.push({ url, params });
+      return { data: [{ type: 'appKeywords', id: 'keyword', attributes: { keyword: 'summer', locale: 'en-US' } }] };
+    }
+  });
+  const result = await handlers.listAppSearchKeywords({ appId: 'app', limit: 50 });
+  assert.equal(result.data[0].id, 'keyword');
+  assert.deepEqual(calls, [{ url: '/apps/app/searchKeywords', params: { limit: 50 } }]);
 });

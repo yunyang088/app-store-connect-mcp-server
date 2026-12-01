@@ -43,7 +43,7 @@ claude mcp add app-store-connect \
 
 | Area | Tools |
 | --- | --- |
-| Apps | `list_apps`, `get_app_info` |
+| Apps | `list_apps`, `get_app_info`, `list_app_search_keywords` |
 | Versions | `create_app_store_version`, `list_app_store_versions`, `get_app_store_version`, `update_app_store_version`, `set_app_store_version_build` |
 | Builds & review submission | `upload_build`, `list_builds`, `update_build`, `set_app_store_version_build`, `submit_app_store_version_for_review` |
 | Unified Review Submissions | `list_review_submissions`, `get_review_submission`, `list_review_submission_items`, `create_review_submission`, `add_review_submission_item`, `remove_review_submission_item`, `update_review_submission_item`, `update_review_submission_platform`, `submit_review_submission`, `cancel_review_submission`, `get_review_actor`, `list_review_actors` |
