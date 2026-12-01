@@ -48,11 +48,15 @@ export class AppHandlers {
     return this.client.get<AppInfoResponse>(`/apps/${appId}`, params);
   }
 
-  async listAppSearchKeywords(args: { appId: string; limit?: number }): Promise<AppKeywordsResponse> {
-    validateRequired(args, ['appId']);
+  async listAppSearchKeywords(args: { appId: string; locale: string; platform?: string; limit?: number }): Promise<AppKeywordsResponse> {
+    validateRequired(args, ['appId', 'locale']);
     return this.client.get<AppKeywordsResponse>(
       `/apps/${encodeURIComponent(args.appId)}/searchKeywords`,
-      { limit: sanitizeLimit(args.limit) }
+      {
+        limit: sanitizeLimit(args.limit),
+        'filter[locale]': args.locale,
+        'filter[platform]': args.platform ?? 'IOS'
+      }
     );
   }
 

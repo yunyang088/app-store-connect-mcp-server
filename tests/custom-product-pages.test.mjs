@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { CustomProductPageHandlers } from '../dist/src/handlers/customProductPages.js';
+import { AssetLibraryHandlers } from '../dist/src/handlers/assets.js';
 import { customProductPageTools, validateCustomProductPageToolArguments } from '../dist/src/tools/customProductPages.js';
 
 function fakeClient(respond) {
@@ -22,7 +23,7 @@ function fakeClient(respond) {
 
 test('custom product page lifecycle uses version-scoped localizations and non-deprecated placements', async () => {
   const { calls, handlers } = fakeClient();
-  await handlers.createCustomProductPage({ appId: 'app', name: 'Holiday', locale: 'en-US', promotionalText: 'Holiday', deepLink: 'myapp://holiday' });
+  await handlers.createCustomProductPage({ appId: 'app', name: 'Holiday', locale: 'en-US', appStoreVersionTemplateId: 'store-version', promotionalText: 'Holiday', deepLink: 'myapp://holiday' });
   await handlers.createCustomProductPageVersion({ customProductPageId: 'page', deepLink: 'myapp://holiday' });
   await handlers.createCustomProductPageLocalization({ customProductPageVersionId: 'version', locale: 'en-US', promotionalText: 'Holiday' });
   await handlers.listCustomProductPageLocalizations({ customProductPageVersionId: 'version' });
@@ -41,24 +42,28 @@ test('custom product page lifecycle uses version-scoped localizations and non-de
 
 test('custom product page creation includes the initial version relationship and inline localization', async () => {
   const { calls, handlers } = fakeClient();
-  await handlers.createCustomProductPage({ appId: 'app', name: 'Holiday', locale: 'en-US' });
+  await handlers.createCustomProductPage({ appId: 'app', name: 'Holiday', locale: 'en-US', appStoreVersionTemplateId: 'store-version' });
   const request = calls[0].body;
   assert.deepEqual(request.data.relationships.appCustomProductPageVersions.data, [
-    { type: 'appCustomProductPageVersions', id: '${custom-product-page-version}' }
+    { type: 'appCustomProductPageVersions', id: '${new-appCustomProductPageVersion-id}' }
   ]);
+  assert.deepEqual(request.data.relationships.appStoreVersionTemplate, {
+    data: { type: 'appStoreVersions', id: 'store-version' }
+  });
   assert.deepEqual(request.included, [
     {
       type: 'appCustomProductPageVersions',
-      id: '${custom-product-page-version}',
+      id: '${new-appCustomProductPageVersion-id}',
       relationships: {
+        appCustomProductPage: {},
         appCustomProductPageLocalizations: {
-          data: [{ type: 'appCustomProductPageLocalizations', id: '${custom-product-page-localization}' }]
+          data: [{ type: 'appCustomProductPageLocalizations', id: '${new-appCustomProductPageLocalization-id}' }]
         }
       }
     },
     {
       type: 'appCustomProductPageLocalizations',
-      id: '${custom-product-page-localization}',
+      id: '${new-appCustomProductPageLocalization-id}',
       attributes: { locale: 'en-US' }
     }
   ]);
@@ -81,8 +86,47 @@ test('custom product page keyword relationships use appKeywords linkage', async 
 });
 
 test('custom product page tool validation rejects unknown fields', () => {
-  validateCustomProductPageToolArguments('create_custom_product_page', { appId: 'app', name: 'Holiday', locale: 'en-US' });
+  validateCustomProductPageToolArguments('create_custom_product_page', { appId: 'app', name: 'Holiday', locale: 'en-US', appStoreVersionTemplateId: 'store-version' });
+  assert.throws(() => validateCustomProductPageToolArguments('create_custom_product_page', {
+    appId: 'app', name: 'Holiday', locale: 'en-US'
+  }));
   assert.throws(() => validateCustomProductPageToolArguments('create_custom_product_page', {
     appId: 'app', name: 'Holiday', locale: 'en-US', unexpected: true
   }));
+});
+
+test('custom product page creation requires a reusable template', async () => {
+  const { handlers } = fakeClient();
+  await assert.rejects(
+    handlers.createCustomProductPage({ appId: 'app', name: 'Holiday', locale: 'en-US' }),
+    /Provide appStoreVersionTemplateId or customProductPageTemplateId/
+  );
+});
+
+test('asset placement ordering supports custom product page localizations', async () => {
+  const calls = [];
+  const handlers = new AssetLibraryHandlers({
+    post: async (url, body) => {
+      calls.push({ url, body });
+      return { data: { type: 'appAssetLibraryPlacementOrderingRequests', id: 'ordering' } };
+    }
+  });
+
+  await handlers.reorderAssetPlacements({
+    appCustomProductPageLocalizationId: 'localization',
+    placementGroup: 'IPHONE_DUO_PROFILE',
+    placementIds: ['placement-1', 'placement-2']
+  });
+
+  assert.deepEqual(calls[0].body.data.relationships, {
+    orderedPlacements: {
+      data: [
+        { type: 'appAssetLibraryPlacements', id: 'placement-1' },
+        { type: 'appAssetLibraryPlacements', id: 'placement-2' }
+      ]
+    },
+    appCustomProductPageLocalization: {
+      data: { type: 'appCustomProductPageLocalizations', id: 'localization' }
+    }
+  });
 });

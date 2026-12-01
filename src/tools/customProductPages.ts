@@ -11,11 +11,11 @@ const pageId = { customProductPageId: text('Custom product page ID.') };
 const versionId = { customProductPageVersionId: text('Custom product page version ID.') };
 const localizationId = { customProductPageLocalizationId: text('Custom product page localization ID.') };
 
-function tool(name: string, handler: keyof CustomProductPageHandlers, description: string, properties: Record<string, Property>, required: string[]): Tool & { handler: keyof CustomProductPageHandlers } {
+function tool(name: string, handler: keyof CustomProductPageHandlers, description: string, properties: Record<string, Property>, required: string[], schemaExtensions: Record<string, unknown> = {}): Tool & { handler: keyof CustomProductPageHandlers } {
   const readOnly = name.startsWith('list_') || name.startsWith('get_');
   return {
     name, handler, description,
-    inputSchema: { type: 'object', properties, required, additionalProperties: false },
+    inputSchema: { type: 'object', properties, required, additionalProperties: false, ...schemaExtensions },
     annotations: { readOnlyHint: readOnly, destructiveHint: !readOnly, idempotentHint: readOnly, openWorldHint: true }
   };
 }
@@ -23,15 +23,20 @@ function tool(name: string, handler: keyof CustomProductPageHandlers, descriptio
 export const customProductPageTools = [
   tool('list_custom_product_pages', 'listCustomProductPages', 'List custom product pages for an app.', { appId: text('App ID.'), limit }, ['appId']),
   tool('get_custom_product_page', 'getCustomProductPage', 'Read one custom product page.', pageId, ['customProductPageId']),
-  tool('create_custom_product_page', 'createCustomProductPage', 'Create a custom product page with its required initial version and one localization. The server sends both as inline included resources because Apple requires appCustomProductPageVersions during creation.', {
+  tool('create_custom_product_page', 'createCustomProductPage', 'Create a custom product page by copying an existing online product page, then update the new page. Pass the source App Store version or custom product page ID as a template. Apple requires the initial version and localization as inline included resources.', {
     appId: text('App ID.'),
     name: text('Internal custom product page name.'),
     locale: text('Initial localization locale, such as en-US.'),
     promotionalText: nullableText('Optional initial promotional text.'),
     deepLink: nullableText('Optional initial deep link URI.'),
-    appStoreVersionTemplateId: text('Optional app store version template ID.'),
-    customProductPageTemplateId: text('Optional existing custom product page to use as a template.')
-  }, ['appId', 'name', 'locale']),
+    appStoreVersionTemplateId: text('Existing online App Store version ID to reuse as a template.'),
+    customProductPageTemplateId: text('Existing custom product page ID to reuse as a template.')
+  }, ['appId', 'name', 'locale'], {
+    anyOf: [
+      { required: ['appStoreVersionTemplateId'] },
+      { required: ['customProductPageTemplateId'] }
+    ]
+  }),
   tool('update_custom_product_page', 'updateCustomProductPage', 'Update a custom product page name or visibility.', { ...pageId, name: nullableText('Internal name.'), visible: boolean('Whether the page is visible.') }, ['customProductPageId']),
   tool('delete_custom_product_page', 'deleteCustomProductPage', 'Delete a custom product page.', pageId, ['customProductPageId']),
   tool('list_custom_product_page_versions', 'listCustomProductPageVersions', 'List versions of a custom product page.', { ...pageId, state: { type: 'string', enum: CUSTOM_PRODUCT_PAGE_VERSION_STATES }, limit }, ['customProductPageId']),

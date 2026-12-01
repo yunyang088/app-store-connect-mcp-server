@@ -40,8 +40,11 @@ export class CustomProductPageHandlers {
     customProductPageTemplateId?: string;
   }) {
     validateRequired(args, ['appId', 'name', 'locale']);
-    const versionId = '${custom-product-page-version}';
-    const localizationId = '${custom-product-page-localization}';
+    if (!args.appStoreVersionTemplateId && !args.customProductPageTemplateId) {
+      throw new Error('Provide appStoreVersionTemplateId or customProductPageTemplateId to create a custom product page from an existing product page');
+    }
+    const versionId = '${new-appCustomProductPageVersion-id}';
+    const localizationId = '${new-appCustomProductPageLocalization-id}';
     const relationships: Record<string, unknown> = {
       app: ref('apps', args.appId),
       appCustomProductPageVersions: { data: [{ type: 'appCustomProductPageVersions', id: versionId }] }
@@ -60,6 +63,9 @@ export class CustomProductPageHandlers {
           id: versionId,
           ...(args.deepLink !== undefined && { attributes: { deepLink: args.deepLink } }),
           relationships: {
+            // Apple requires this empty relationship object for the inline version
+            // to be accepted during custom product page creation.
+            appCustomProductPage: {},
             appCustomProductPageLocalizations: {
               data: [{ type: 'appCustomProductPageLocalizations', id: localizationId }]
             }

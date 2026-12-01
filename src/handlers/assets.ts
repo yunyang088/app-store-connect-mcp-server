@@ -199,12 +199,28 @@ export class AssetLibraryHandlers {
   }
 
   async reorderAssetPlacements(args: {
-    appStoreVersionLocalizationId: string;
+    appStoreVersionLocalizationId?: string;
+    appCustomProductPageLocalizationId?: string;
+    appEventLocalizationId?: string;
     placementGroup: string;
     placementIds: string[];
   }): Promise<unknown> {
-    const { appStoreVersionLocalizationId, placementGroup, placementIds } = args;
-    validateRequired(args, ['appStoreVersionLocalizationId', 'placementGroup', 'placementIds']);
+    const { appStoreVersionLocalizationId, appCustomProductPageLocalizationId, appEventLocalizationId, placementGroup, placementIds } = args;
+    validateRequired(args, ['placementGroup', 'placementIds']);
+    const localizationRelationships = [
+      appStoreVersionLocalizationId && {
+        appStoreVersionLocalization: { data: { type: 'appStoreVersionLocalizations', id: appStoreVersionLocalizationId } }
+      },
+      appCustomProductPageLocalizationId && {
+        appCustomProductPageLocalization: { data: { type: 'appCustomProductPageLocalizations', id: appCustomProductPageLocalizationId } }
+      },
+      appEventLocalizationId && {
+        appEventLocalization: { data: { type: 'appEventLocalizations', id: appEventLocalizationId } }
+      }
+    ].filter(Boolean);
+    if (localizationRelationships.length !== 1) {
+      throw new Error('Exactly one of appStoreVersionLocalizationId, appCustomProductPageLocalizationId or appEventLocalizationId is required');
+    }
 
     return this.client.post('/appAssetLibraryPlacementOrderingRequests', {
       data: {
@@ -212,7 +228,7 @@ export class AssetLibraryHandlers {
         attributes: { placementGroup },
         relationships: {
           orderedPlacements: { data: placementIds.map((id) => ({ type: 'appAssetLibraryPlacements', id })) },
-          appStoreVersionLocalization: { data: { type: 'appStoreVersionLocalizations', id: appStoreVersionLocalizationId } }
+          ...localizationRelationships[0]
         }
       }
     });

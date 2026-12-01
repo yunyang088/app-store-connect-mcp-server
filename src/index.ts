@@ -38,6 +38,7 @@ import {
   CustomProductPageHandlers,
   AppEventHandlers
 } from './handlers/index.js';
+import { formatApiErrorResponse } from './utils/index.js';
 
 const ASSET_PLACEMENT_TYPES = [
   "APP_SCREENSHOT",
@@ -161,6 +162,15 @@ class AppStoreConnectServer {
                 type: "string",
                 description: "The ID of the app"
               },
+              locale: {
+                type: "string",
+                description: "Apple locale identifier, such as en-US or zh-Hans"
+              },
+              platform: {
+                type: "string",
+                enum: ["IOS", "MAC_OS", "TV_OS", "VISION_OS"],
+                description: "App platform (default: IOS)"
+              },
               limit: {
                 type: "number",
                 description: "Maximum number of keywords to return (default: 100)",
@@ -168,7 +178,7 @@ class AppStoreConnectServer {
                 maximum: 200
               }
             },
-            required: ["appId"]
+            required: ["appId", "locale"]
           }
         },
         {
@@ -848,15 +858,17 @@ class AppStoreConnectServer {
         },
         {
           name: "reorder_asset_placements",
-          description: "Set the display order of placements in one placement group (e.g. the iPhone Duo screenshots) on an app store version localization",
+          description: "Set the display order of placements in one placement group. Provide exactly one app store version, custom product page, or in-app event localization ID.",
           inputSchema: {
             type: "object",
             properties: {
               appStoreVersionLocalizationId: { type: "string", description: "The ID of the app store version localization" },
+              appCustomProductPageLocalizationId: { type: "string", description: "The ID of the custom product page localization" },
+              appEventLocalizationId: { type: "string", description: "The ID of the in-app event localization" },
               placementGroup: { type: "string", description: "Placement group, e.g. IPHONE_DUO_PROFILE" },
               placementIds: { type: "array", items: { type: "string" }, description: "Placement IDs in the desired order" }
             },
-            required: ["appStoreVersionLocalizationId", "placementGroup", "placementIds"]
+            required: ["placementGroup", "placementIds"]
           }
         },
         {
@@ -2020,9 +2032,10 @@ class AppStoreConnectServer {
         }
       } catch (error) {
         if (axios.isAxiosError(error)) {
+          const fallback = error.response?.data?.errors?.[0]?.detail ?? error.message;
           throw new McpError(
             ErrorCode.InternalError,
-            `App Store Connect API error: ${error.response?.data?.errors?.[0]?.detail ?? error.message}`
+            `App Store Connect API error: ${formatApiErrorResponse(error.response?.data, fallback)}`
           );
         }
         throw error;

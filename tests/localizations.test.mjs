@@ -63,7 +63,10 @@ test('listAppSearchKeywords uses the app searchKeywords collection', async () =>
       return { data: [{ type: 'appKeywords', id: 'keyword', attributes: { keyword: 'summer', locale: 'en-US' } }] };
     }
   });
-  const result = await handlers.listAppSearchKeywords({ appId: 'app', limit: 50 });
+  const result = await handlers.listAppSearchKeywords({ appId: 'app', locale: 'en-US', limit: 50 });
   assert.equal(result.data[0].id, 'keyword');
-  assert.deepEqual(calls, [{ url: '/apps/app/searchKeywords', params: { limit: 50 } }]);
+  assert.deepEqual(calls, [{
+    url: '/apps/app/searchKeywords',
+    params: { limit: 50, 'filter[locale]': 'en-US', 'filter[platform]': 'IOS' }
+  }]);
 });
