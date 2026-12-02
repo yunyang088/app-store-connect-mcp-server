@@ -15,6 +15,7 @@ import { reviewWorkflowTools } from '../dist/src/tools/reviewWorkflow.js';
 import { versionImageTools, validateVersionImageToolArguments } from '../dist/src/tools/versionImages.js';
 import { customProductPageTools } from '../dist/src/tools/customProductPages.js';
 import { appEventTools } from '../dist/src/tools/appEvents.js';
+import { productPageOptimizationTools } from '../dist/src/tools/productPageOptimization.js';
 
 // Independent request contracts extracted from Apple's 4.5.1 OpenAPI specification.
 function jsonSchema(value) {
@@ -287,17 +288,17 @@ test('the stdio server registers shipping tools, rejects removed reports, and va
     try {
       await client.connect(transport);
       const { tools } = await client.listTools();
-      assert.equal(tools.length, 76 + subscriptionTools.length + reviewSubmissionTools.length + reviewWorkflowTools.length + versionImageTools.length + customProductPageTools.length + appEventTools.length + 2);
+      assert.equal(tools.length, 76 + subscriptionTools.length + reviewSubmissionTools.length + reviewWorkflowTools.length + versionImageTools.length + customProductPageTools.length + appEventTools.length + productPageOptimizationTools.length + 2);
       assert.equal(tools.some(tool => /analytics|sales_report|finance_report/.test(tool.name)), false);
       assert.ok(tools.some(tool => tool.name === 'list_app_search_keywords'));
-      assert.equal(client.getServerVersion().version, '1.8.0');
+      assert.equal(client.getServerVersion().version, '1.9.0');
       for (const tool of subscriptionTools) {
         const registered = tools.find(item => item.name === tool.name);
         assert.ok(registered, tool.name);
         assert.equal('handler' in registered, false);
         assert.equal(registered.inputSchema.additionalProperties, false);
       }
-      for (const tool of [...reviewSubmissionTools, ...reviewWorkflowTools, ...versionImageTools, ...customProductPageTools, ...appEventTools]) {
+      for (const tool of [...reviewSubmissionTools, ...reviewWorkflowTools, ...versionImageTools, ...customProductPageTools, ...appEventTools, ...productPageOptimizationTools]) {
         const registered = tools.find(item => item.name === tool.name);
         assert.ok(registered, tool.name);
         assert.equal('handler' in registered, false);

@@ -134,10 +134,12 @@ export class AssetLibraryHandlers {
     appStoreVersionLocalizationId?: string;
     appCustomProductPageLocalizationId?: string;
     appEventLocalizationId?: string;
+    appStoreVersionExperimentTreatmentLocalizationId?: string;
   }): Promise<AssetLibraryPlacementResponse> {
     const {
       placementType, placementGroup, imageId, videoId,
-      appStoreVersionLocalizationId, appCustomProductPageLocalizationId, appEventLocalizationId
+      appStoreVersionLocalizationId, appCustomProductPageLocalizationId, appEventLocalizationId,
+      appStoreVersionExperimentTreatmentLocalizationId
     } = args;
     validateRequired(args, ['placementType']);
     if (!imageId === !videoId) {
@@ -147,10 +149,11 @@ export class AssetLibraryHandlers {
     const targets = [
       appStoreVersionLocalizationId && { appStoreVersionLocalization: { data: { type: 'appStoreVersionLocalizations', id: appStoreVersionLocalizationId } } },
       appCustomProductPageLocalizationId && { appCustomProductPageLocalization: { data: { type: 'appCustomProductPageLocalizations', id: appCustomProductPageLocalizationId } } },
-      appEventLocalizationId && { appEventLocalization: { data: { type: 'appEventLocalizations', id: appEventLocalizationId } } }
+      appEventLocalizationId && { appEventLocalization: { data: { type: 'appEventLocalizations', id: appEventLocalizationId } } },
+      appStoreVersionExperimentTreatmentLocalizationId && { appStoreVersionExperimentTreatmentLocalization: { data: { type: 'appStoreVersionExperimentTreatmentLocalizations', id: appStoreVersionExperimentTreatmentLocalizationId } } }
     ].filter(Boolean);
     if (targets.length !== 1) {
-      throw new Error('Exactly one of appStoreVersionLocalizationId, appCustomProductPageLocalizationId or appEventLocalizationId is required');
+      throw new Error('Exactly one localization target is required');
     }
 
     return this.client.post<AssetLibraryPlacementResponse>('/appAssetLibraryPlacements', {
@@ -171,16 +174,24 @@ export class AssetLibraryHandlers {
   }
 
   async listLocalizationPlacements(args: {
-    appStoreVersionLocalizationId: string;
+    appStoreVersionLocalizationId?: string;
+    appCustomProductPageLocalizationId?: string;
+    appStoreVersionExperimentTreatmentLocalizationId?: string;
     placementType?: AssetPlacementType;
     placementGroup?: string;
     limit?: number;
   }): Promise<AssetLibraryPlacementsResponse> {
-    const { appStoreVersionLocalizationId, placementType, placementGroup, limit = 100 } = args;
-    validateRequired(args, ['appStoreVersionLocalizationId']);
+    const { appStoreVersionLocalizationId, appCustomProductPageLocalizationId, appStoreVersionExperimentTreatmentLocalizationId, placementType, placementGroup, limit = 100 } = args;
+    const targets = [appStoreVersionLocalizationId, appCustomProductPageLocalizationId, appStoreVersionExperimentTreatmentLocalizationId].filter(Boolean);
+    if (targets.length !== 1) throw new Error('Exactly one of appStoreVersionLocalizationId, appCustomProductPageLocalizationId or appStoreVersionExperimentTreatmentLocalizationId is required');
+    const path = appStoreVersionLocalizationId
+      ? `/appStoreVersionLocalizations/${encodeURIComponent(appStoreVersionLocalizationId)}/placements`
+      : appCustomProductPageLocalizationId
+        ? `/appCustomProductPageLocalizations/${encodeURIComponent(appCustomProductPageLocalizationId)}/placements`
+        : `/appStoreVersionExperimentTreatmentLocalizations/${encodeURIComponent(appStoreVersionExperimentTreatmentLocalizationId!)}/placements`;
 
     return this.client.get<AssetLibraryPlacementsResponse>(
-      `/appStoreVersionLocalizations/${appStoreVersionLocalizationId}/placements`,
+      path,
       {
         limit: sanitizeLimit(limit),
         include: 'image,video',
@@ -202,10 +213,11 @@ export class AssetLibraryHandlers {
     appStoreVersionLocalizationId?: string;
     appCustomProductPageLocalizationId?: string;
     appEventLocalizationId?: string;
+    appStoreVersionExperimentTreatmentLocalizationId?: string;
     placementGroup: string;
     placementIds: string[];
   }): Promise<unknown> {
-    const { appStoreVersionLocalizationId, appCustomProductPageLocalizationId, appEventLocalizationId, placementGroup, placementIds } = args;
+    const { appStoreVersionLocalizationId, appCustomProductPageLocalizationId, appEventLocalizationId, appStoreVersionExperimentTreatmentLocalizationId, placementGroup, placementIds } = args;
     validateRequired(args, ['placementGroup', 'placementIds']);
     const localizationRelationships = [
       appStoreVersionLocalizationId && {
@@ -216,10 +228,13 @@ export class AssetLibraryHandlers {
       },
       appEventLocalizationId && {
         appEventLocalization: { data: { type: 'appEventLocalizations', id: appEventLocalizationId } }
+      },
+      appStoreVersionExperimentTreatmentLocalizationId && {
+        appStoreVersionExperimentTreatmentLocalization: { data: { type: 'appStoreVersionExperimentTreatmentLocalizations', id: appStoreVersionExperimentTreatmentLocalizationId } }
       }
     ].filter(Boolean);
     if (localizationRelationships.length !== 1) {
-      throw new Error('Exactly one of appStoreVersionLocalizationId, appCustomProductPageLocalizationId or appEventLocalizationId is required');
+      throw new Error('Exactly one localization target is required');
     }
 
     return this.client.post('/appAssetLibraryPlacementOrderingRequests', {

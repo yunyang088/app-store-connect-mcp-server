@@ -16,6 +16,7 @@ import { ReviewWorkflowHandlers } from './handlers/reviewWorkflow.js';
 import { versionImageTools, validateVersionImageToolArguments } from './tools/versionImages.js';
 import { customProductPageTools, validateCustomProductPageToolArguments } from './tools/customProductPages.js';
 import { appEventTools, validateAppEventToolArguments } from './tools/appEvents.js';
+import { productPageOptimizationTools, validateProductPageOptimizationToolArguments } from './tools/productPageOptimization.js';
 
 import { APP_STORE_REVIEW_TYPES, AppStoreConnectConfig } from './types/index.js';
 import { AppStoreConnectClient } from './services/index.js';
@@ -36,7 +37,8 @@ import {
   ReviewSubmissionHandlers,
   VersionImageHandlers,
   CustomProductPageHandlers,
-  AppEventHandlers
+  AppEventHandlers,
+  ProductPageOptimizationHandlers
 } from './handlers/index.js';
 import { formatApiErrorResponse } from './utils/index.js';
 
@@ -94,11 +96,12 @@ class AppStoreConnectServer {
   private versionImageHandlers: VersionImageHandlers;
   private customProductPageHandlers: CustomProductPageHandlers;
   private appEventHandlers: AppEventHandlers;
+  private productPageOptimizationHandlers: ProductPageOptimizationHandlers;
 
   constructor() {
     this.server = new Server({
       name: "appstore-connect-server",
-      version: "1.8.0"
+      version: "1.9.0"
     }, {
       capabilities: {
         tools: {}
@@ -124,6 +127,7 @@ class AppStoreConnectServer {
     this.versionImageHandlers = new VersionImageHandlers(this.client);
     this.customProductPageHandlers = new CustomProductPageHandlers(this.client);
     this.appEventHandlers = new AppEventHandlers(this.client);
+    this.productPageOptimizationHandlers = new ProductPageOptimizationHandlers(this.client);
 
     this.setupHandlers();
   }
@@ -136,6 +140,7 @@ class AppStoreConnectServer {
         ...versionImageTools.map(({ handler, ...definition }) => definition),
         ...customProductPageTools.map(({ handler, ...definition }) => definition),
         ...appEventTools.map(({ handler, ...definition }) => definition),
+        ...productPageOptimizationTools.map(({ handler, ...definition }) => definition),
         // App Management Tools
         {
           name: "list_apps",
@@ -837,23 +842,26 @@ class AppStoreConnectServer {
               videoId: { type: "string", description: "Asset Library video ID" },
               appStoreVersionLocalizationId: { type: "string", description: "Target app store version localization" },
               appCustomProductPageLocalizationId: { type: "string", description: "Target custom product page localization" },
-              appEventLocalizationId: { type: "string", description: "Target in-app event localization" }
+              appEventLocalizationId: { type: "string", description: "Target in-app event localization" },
+              appStoreVersionExperimentTreatmentLocalizationId: { type: "string", description: "Target PPO treatment localization" }
             },
             required: ["placementType"]
           }
         },
         {
           name: "list_asset_placements",
-          description: "List Asset Library placements (screenshots, previews, header and search results assets) on an app store version localization, with the attached image/video included",
+          description: "List Asset Library placements on an app version, custom product page, or PPO treatment localization, with the attached image/video included",
           inputSchema: {
             type: "object",
             properties: {
               appStoreVersionLocalizationId: { type: "string", description: "The ID of the app store version localization" },
+              appCustomProductPageLocalizationId: { type: "string", description: "The ID of the custom product page localization" },
+              appStoreVersionExperimentTreatmentLocalizationId: { type: "string", description: "The ID of the PPO treatment localization" },
               placementType: { type: "string", enum: ASSET_PLACEMENT_TYPES, description: "Filter by placement type (optional)" },
               placementGroup: { type: "string", description: "Filter by placement group, e.g. IPHONE_DUO_PROFILE (optional)" },
               limit: { type: "number", description: "Maximum number to return (default: 100)", minimum: 1, maximum: 200 }
             },
-            required: ["appStoreVersionLocalizationId"]
+            required: []
           }
         },
         {
@@ -865,6 +873,7 @@ class AppStoreConnectServer {
               appStoreVersionLocalizationId: { type: "string", description: "The ID of the app store version localization" },
               appCustomProductPageLocalizationId: { type: "string", description: "The ID of the custom product page localization" },
               appEventLocalizationId: { type: "string", description: "The ID of the in-app event localization" },
+              appStoreVersionExperimentTreatmentLocalizationId: { type: "string", description: "The ID of the PPO treatment localization" },
               placementGroup: { type: "string", description: "Placement group, e.g. IPHONE_DUO_PROFILE" },
               placementIds: { type: "array", items: { type: "string" }, description: "Placement IDs in the desired order" }
             },
@@ -1766,6 +1775,12 @@ class AppStoreConnectServer {
         if (appEventTool) {
           validateAppEventToolArguments(request.params.name, args);
           return formatResponse(await this.appEventHandlers[appEventTool.handler](args as never));
+        }
+
+        const productPageOptimizationTool = productPageOptimizationTools.find(tool => tool.name === request.params.name);
+        if (productPageOptimizationTool) {
+          validateProductPageOptimizationToolArguments(request.params.name, args);
+          return formatResponse(await this.productPageOptimizationHandlers[productPageOptimizationTool.handler](args as never));
         }
 
         switch (request.params.name) {
