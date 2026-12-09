@@ -2,7 +2,7 @@ import { readFile } from 'fs/promises';
 import path from 'path';
 import { AppStoreConnectClient, API_V2_BASE } from '../services/index.js';
 import { JsonApiListResponse, JsonApiSingleResponse, UploadOperation } from '../types/index.js';
-import { fetchAllPages, sleep, uploadChunks, validateRequired } from '../utils/index.js';
+import { fetchAllPages, isPngOrJpeg, sanitizeLimit, sleep, uploadChunks, validateRequired } from '../utils/index.js';
 
 export type VersionImageResource = 'inAppPurchase' | 'subscription';
 
@@ -26,10 +26,6 @@ const IMAGE_CONFIG: Record<VersionImageResource, {
   }
 };
 
-const isPngOrJpeg = (buf: Buffer) =>
-  (buf.length >= 8 && buf.readUInt32BE(0) === 0x89504e47 && buf.readUInt32BE(4) === 0x0d0a1a0a) ||
-  (buf.length >= 3 && buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff);
-
 export class VersionImageHandlers {
   constructor(private client: AppStoreConnectClient) {}
 
@@ -39,7 +35,7 @@ export class VersionImageHandlers {
     return fetchAllPages<JsonApiListResponse>(
       this.client,
       `/${config.versionPath}/${encodeURIComponent(args.versionId)}/images`,
-      { limit: Math.min(Math.max(args.limit ?? 200, 1), 200) }
+      { limit: sanitizeLimit(args.limit ?? 200) }
     );
   }
 

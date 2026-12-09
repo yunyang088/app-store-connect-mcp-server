@@ -27,5 +27,7 @@ export async function resolveTerritoryIds(
   }
   const base = territoryIds?.length ? territoryIds : all;
   const excluded = new Set(excludeTerritoryIds ?? []);
-  return base.filter((id) => !excluded.has(id));
+  // Dedupe: duplicate relationship IDs in an availability payload are
+  // rejected by Apple with an opaque error.
+  return [...new Set(base)].filter((id) => !excluded.has(id));
 }

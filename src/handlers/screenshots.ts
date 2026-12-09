@@ -11,7 +11,7 @@ import {
   AppScreenshotCreateRequest,
   AppScreenshotUpdateRequest
 } from '../types/index.js';
-import { validateRequired, sanitizeLimit, uploadChunks } from '../utils/index.js';
+import { validateRequired, sanitizeLimit, uploadChunks, isPngOrJpeg } from '../utils/index.js';
 
 export class ScreenshotHandlers {
   constructor(private client: AppStoreConnectClient) {}
@@ -97,6 +97,10 @@ export class ScreenshotHandlers {
 
     const buf = await readFile(filePath);
     const fileName = path.basename(filePath);
+    // Reject non-images locally instead of reserving an upload Apple will reject.
+    if (!isPngOrJpeg(buf)) {
+      throw new Error(`${fileName} is not a PNG or JPEG image`);
+    }
 
     // Step 1: reserve the screenshot resource
     const createRequest: AppScreenshotCreateRequest = {

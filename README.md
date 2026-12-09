@@ -125,6 +125,10 @@ npm start       # run the server on stdio
 npm test        # build, check Apple request contracts, and test stdio discovery
 ```
 
+## Support
+
+If this project is useful to you, please consider starring the [GitHub repository](https://github.com/yunyang088/app-store-connect-mcp-server).
+
 ## License
 
 MIT

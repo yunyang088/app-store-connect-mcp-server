@@ -1,6 +1,6 @@
 import { AppStoreConnectClient } from '../services/index.js';
 import { JsonApiListResponse, JsonApiSingleResponse } from '../types/index.js';
-import { sanitizeLimit, validateEnum, validateRequired } from '../utils/index.js';
+import { sanitizeLimit, validateEnum, validateRequired, fetchAllPages } from '../utils/index.js';
 
 export const REVIEW_PLATFORMS = ['IOS', 'MAC_OS', 'TV_OS', 'VISION_OS'] as const;
 export const REVIEW_SUBMISSION_STATES = [
@@ -36,21 +36,7 @@ export class ReviewSubmissionHandlers {
   constructor(private client: AppStoreConnectClient) {}
 
   private async all(url: string, params: Record<string, unknown> = {}): Promise<JsonApiListResponse> {
-    const result = await this.client.get<JsonApiListResponse>(url, { limit: 200, ...params });
-    let next = result.links?.next;
-    for (let page = 1; next; page++) {
-      if (page >= 100) throw new Error('Review submission pagination exceeded 100 pages; narrow the filters');
-      const nextUrl = new URL(next, 'https://api.appstoreconnect.apple.com');
-      if (nextUrl.origin !== 'https://api.appstoreconnect.apple.com' || nextUrl.username || nextUrl.password) {
-        throw new Error('Unexpected review submission pagination origin');
-      }
-      const response = await this.client.get<JsonApiListResponse>(nextUrl.href);
-      result.data.push(...response.data);
-      if (response.included) result.included = [...(result.included ?? []), ...response.included];
-      next = response.links?.next;
-    }
-    if (result.links) result.links.next = undefined;
-    return result;
+    return fetchAllPages<JsonApiListResponse>(this.client, url, { limit: 200, ...params }, 100);
   }
 
   async listReviewSubmissions(args: {

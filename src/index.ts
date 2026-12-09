@@ -8,6 +8,7 @@ import {
   ErrorCode,
   McpError
 } from "@modelcontextprotocol/sdk/types.js";
+import { AjvJsonSchemaValidator } from "@modelcontextprotocol/sdk/validation/ajv";
 import axios from 'axios';
 import { subscriptionTools, validateSubscriptionToolArguments } from './tools/subscriptions.js';
 import { reviewSubmissionTools, validateReviewSubmissionToolArguments } from './tools/reviewSubmissions.js';
@@ -68,6 +69,9 @@ const IAP_INCLUDES = [
   "promotedPurchase", "iapPriceSchedule", "inAppPurchaseAvailability", "offerCodes", "versions"
 ];
 
+const schemaValidator = new AjvJsonSchemaValidator();
+const argumentValidators = new Map<string, ReturnType<AjvJsonSchemaValidator["getValidator"]>>();
+
 // Load environment variables
 const config: AppStoreConnectConfig = {
   keyId: process.env.APP_STORE_CONNECT_KEY_ID!,
@@ -101,7 +105,7 @@ class AppStoreConnectServer {
   constructor() {
     this.server = new Server({
       name: "appstore-connect-server",
-      version: "1.9.0"
+      version: "1.10.0"
     }, {
       capabilities: {
         tools: {}
@@ -153,6 +157,10 @@ class AppStoreConnectServer {
                 description: "Maximum number of apps to return (default: 100)",
                 minimum: 1,
                 maximum: 200
+              },
+              bundleId: {
+                type: "string",
+                description: "Filter by bundle ID, for example com.example.app (optional)"
               }
             }
           }
@@ -1717,10 +1725,23 @@ class AppStoreConnectServer {
         }
     ];
 
-    return baseTools;
+    return baseTools.map((tool) => ({
+      ...tool,
+      inputSchema: {
+        ...tool.inputSchema,
+        additionalProperties: false
+      }
+    }));
   }
 
   private setupHandlers(): void {
+    for (const tool of this.buildToolsList()) {
+      argumentValidators.set(
+        tool.name,
+        schemaValidator.getValidator(tool.inputSchema as Parameters<typeof schemaValidator.getValidator>[0])
+      );
+    }
+
     // List available tools
     this.server.setRequestHandler(ListToolsRequestSchema, async () => ({
       tools: this.buildToolsList()
@@ -1730,6 +1751,13 @@ class AppStoreConnectServer {
     this.server.setRequestHandler(CallToolRequestSchema, async (request) => {
       try {
         const args = request.params.arguments || {};
+        const validator = argumentValidators.get(request.params.name);
+        if (validator) {
+          const validation = validator(args);
+          if (!validation.valid) {
+            throw new McpError(ErrorCode.InvalidParams, validation.errorMessage);
+          }
+        }
         
         // Helper to format responses
         const formatResponse = (data: any) => {

@@ -8,6 +8,7 @@ import { AjvJsonSchemaValidator } from '@modelcontextprotocol/sdk/validation/ajv
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
 import { fileURLToPath } from 'node:url';
+import axios from 'axios';
 import { SubscriptionHandlers } from '../dist/src/handlers/subscriptions.js';
 import { subscriptionTools, validateSubscriptionToolArguments } from '../dist/src/tools/subscriptions.js';
 import { reviewSubmissionTools, validateReviewSubmissionToolArguments } from '../dist/src/tools/reviewSubmissions.js';
@@ -69,11 +70,18 @@ function fakeClient(respond) {
       const custom = respond?.(method, url, body, params);
       if (custom !== undefined) return custom;
       if (url === '/territories') return { data: ['USA', 'CAN', 'CHN'].map(id => resource('territories', id)) };
+      // Equalizations are a list endpoint; the price-point branch below
+      // returns a single resource and must not swallow this path.
+      if (method === 'get' && /equalizations/i.test(url)) return { data: [] };
       if (method === 'get' && /^\/subscriptionPricePoints\//.test(url)) return single('subscriptionPricePoints', 'point', {}, { territory: { data: { type: 'territories', id: url.includes('can-point') ? 'CAN' : 'USA' } } });
       if (method === 'get' && url === '/subscriptionPromotionalOffers/promo') return single('subscriptionPromotionalOffers', 'promo', { offerMode: 'PAY_AS_YOU_GO' });
       if (method === 'get' && /\/(?:subscriptionGroups|subscriptions|subscriptionGracePeriods)\/[^/]+$/.test(url)) return single();
       if (method === 'get') return { data: [] };
       if (method === 'delete') return undefined;
+      if (body.data.type === 'subscriptionAppStoreReviewScreenshots') {
+        const attrs = body.data.attributes ?? {};
+        return single(body.data.type, 'created', { ...attrs, uploadOperations: [{ method: 'PUT', url: 'https://example.invalid/part', offset: 0, length: attrs.fileSize }] });
+      }
       return single(body.data.type, body.data.id ?? 'created', body.data.attributes ?? {});
     };
   }
@@ -131,6 +139,7 @@ const cases = {
 };
 
 test('every subscription tool accepts its example and uses an Apple-defined API contract', async t => {
+  t.mock.method(axios, 'request', async () => ({}));
   assert.equal(subscriptionTools.length, Object.keys(cases).length);
   assert.equal(new Set(subscriptionTools.map(tool => tool.name)).size, subscriptionTools.length);
   const directory = await mkdtemp(join(tmpdir(), 'asc-subscription-test-'));
@@ -240,7 +249,8 @@ test('MCP input validation rejects unknown fields, invalid enums, empty selectio
   ]) assert.throws(() => validateSubscriptionToolArguments(name, args));
 });
 
-test('screenshot format is checked before deletion; successful upload commits the source MD5', async () => {
+test('screenshot format is checked before deletion; successful upload commits the source MD5', async t => {
+  t.mock.method(axios, 'request', async () => ({}));
   const directory = await mkdtemp(join(tmpdir(), 'asc-review-test-'));
   try {
     const filePath = join(directory, 'review.png');
@@ -291,7 +301,7 @@ test('the stdio server registers shipping tools, rejects removed reports, and va
       assert.equal(tools.length, 76 + subscriptionTools.length + reviewSubmissionTools.length + reviewWorkflowTools.length + versionImageTools.length + customProductPageTools.length + appEventTools.length + productPageOptimizationTools.length + 2);
       assert.equal(tools.some(tool => /analytics|sales_report|finance_report/.test(tool.name)), false);
       assert.ok(tools.some(tool => tool.name === 'list_app_search_keywords'));
-      assert.equal(client.getServerVersion().version, '1.9.0');
+      assert.equal(client.getServerVersion().version, '1.10.0');
       for (const tool of subscriptionTools) {
         const registered = tools.find(item => item.name === tool.name);
         assert.ok(registered, tool.name);
@@ -304,11 +314,14 @@ test('the stdio server registers shipping tools, rejects removed reports, and va
         assert.equal('handler' in registered, false);
         assert.equal(registered.inputSchema.additionalProperties, false);
       }
+      assert.equal(tools.find(tool => tool.name === 'list_apps').inputSchema.additionalProperties, false);
       await assert.rejects(client.callTool({ name: 'create_subscription', arguments: { ...cases.create_subscription, subscriptionPeriod: 'MONTHLY' } }), error => error.code === -32602);
       await assert.rejects(client.callTool({ name: 'set_subscription_price', arguments: { ...cases.set_subscription_price, preserveCurrentPrice: 'false' } }), error => error.code === -32602);
       await assert.rejects(client.callTool({ name: 'cancel_review_submission', arguments: {} }), error => error.code === -32602);
       await assert.rejects(client.callTool({ name: 'update_review_submission_item', arguments: { reviewSubmissionItemId: 'item', action: 'delete' } }), error => error.code === -32602);
       await assert.rejects(client.callTool({ name: 'release_app_store_version', arguments: { buildId: 'build' } }), error => error.code === -32602);
+      await assert.rejects(client.callTool({ name: 'list_apps', arguments: { unknown: true } }), error => error.code === -32602);
+      await assert.rejects(client.callTool({ name: 'update_app_info_localization', arguments: { appInfoLocalizationId: 'id', field: 'name' } }), error => error.code === -32602);
       for (const name of ['download_sales_report', 'download_finance_report', 'create_analytics_report_request', 'list_analytics_reports', 'list_analytics_report_requests', 'list_analytics_report_instances', 'list_analytics_report_segments', 'download_analytics_report_segment']) {
         await assert.rejects(client.callTool({ name, arguments: {} }), error => error.code === -32601);
       }

@@ -10,7 +10,7 @@ import {
   ListTerritoriesResponse,
   TerritoryAvailabilityAttributes
 } from '../types/index.js';
-import { validateRequired, validateEnum, fetchAllPages, fetchAllTerritoryIds, resolveTerritoryIds } from '../utils/index.js';
+import { validateRequired, validateEnum, sanitizeLimit, fetchAllPages, fetchAllTerritoryIds, resolveTerritoryIds } from '../utils/index.js';
 import { resolveEditableAppInfoId } from './localizations.js';
 import { ReviewSubmissionHandlers } from './reviewSubmissions.js';
 
@@ -237,7 +237,7 @@ export class ListingHandlers {
     const params: Record<string, any> = {
       'filter[app]': appId,
       sort: '-uploadedDate',
-      limit: Math.min(Math.max(limit, 1), 200),
+      limit: sanitizeLimit(limit),
       'fields[builds]': 'version,uploadedDate,processingState,usesNonExemptEncryption,expired,minOsVersion,preReleaseVersion',
       include: 'preReleaseVersion',
       'fields[preReleaseVersions]': 'version,platform'

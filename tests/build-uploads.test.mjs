@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import axios from 'axios';
 import { BuildUploadHandlers } from '../dist/src/handlers/buildUploads.js';
 
 const resource = (type, id, attributes = {}, relationships = {}) => ({ type, id, attributes, relationships });
@@ -21,7 +22,7 @@ function fakeClient(respond) {
         return { data: resource('buildUploads', 'upload', { state: { state: 'AWAITING_UPLOAD' } }) };
       }
       if (method === 'post' && url === '/buildUploadFiles') {
-        return { data: resource('buildUploadFiles', 'file', { uploadOperations: [] }) };
+        return { data: resource('buildUploadFiles', 'file', { uploadOperations: [{ method: 'PUT', url: 'https://example.invalid/part', offset: 0, length: body.data.attributes.fileSize }] }) };
       }
       if (method === 'patch') {
         return { data: resource('buildUploadFiles', 'file', { uploaded: true }) };
@@ -32,7 +33,8 @@ function fakeClient(respond) {
   return { calls, handlers: new BuildUploadHandlers(client) };
 }
 
-test('uploadBuild reserves, uploads, commits, and returns without polling', async () => {
+test('uploadBuild reserves, uploads, commits, and returns without polling', async t => {
+  t.mock.method(axios, 'request', async () => ({}));
   const directory = await mkdtemp(join(tmpdir(), 'asc-build-upload-'));
   try {
     const filePath = join(directory, 'Example.ipa');

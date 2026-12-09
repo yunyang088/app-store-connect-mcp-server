@@ -11,7 +11,7 @@ import {
   type SubscriptionAttributes, type SubscriptionPlanType, type SubscriptionOfferAttributes,
   type SubscriptionOfferPrice
 } from '../types/subscriptions.js';
-import { validateRequired, validateEnum, sanitizeLimit, resolveTerritoryIds, uploadChunks, sleep } from '../utils/index.js';
+import { validateRequired, validateEnum, sanitizeLimit, resolveTerritoryIds, uploadChunks, sleep, fetchAllPages, isPngOrJpeg } from '../utils/index.js';
 
 const ref = (type: string, id: string) => ({ data: { type, id } });
 const endpoint = (type: string, id: string) => `/${type}/${encodeURIComponent(id)}`;
@@ -42,22 +42,8 @@ export class SubscriptionHandlers {
   }
 
   private async all(url: string, params: Record<string, unknown> = {}): Promise<JsonApiListResponse> {
-    const result = await this.client.get<JsonApiListResponse>(url, { limit: 200, ...params });
-    let next = result.links?.next;
     // Prices and territory sets must never use a silently truncated response.
-    for (let page = 1; next; page++) {
-      if (page >= 100) throw new Error('Subscription pagination exceeded 100 pages; narrow the filters');
-      const nextUrl = new URL(next, 'https://api.appstoreconnect.apple.com');
-      if (nextUrl.origin !== 'https://api.appstoreconnect.apple.com' || nextUrl.username || nextUrl.password) {
-        throw new Error('Unexpected subscription pagination origin');
-      }
-      const response = await this.client.get<JsonApiListResponse>(nextUrl.href);
-      result.data.push(...response.data);
-      if (response.included) result.included = [...(result.included ?? []), ...response.included];
-      next = response.links?.next;
-    }
-    if (result.links) result.links.next = undefined;
-    return result;
+    return fetchAllPages<JsonApiListResponse>(this.client, url, { limit: 200, ...params }, 100);
   }
 
   private create(type: string, values: object, relationships: object, included?: object[], url = `/${type}`) {
@@ -391,9 +377,7 @@ export class SubscriptionHandlers {
   async uploadSubscriptionReviewScreenshot(args: { subscriptionId: string; filePath: string; replaceExisting?: boolean; waitForProcessing?: boolean }) {
     validateRequired(args, ['subscriptionId', 'filePath']);
     const buffer = await readFile(args.filePath);
-    const png = buffer.length >= 8 && buffer.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
-    const jpeg = buffer.length >= 3 && buffer[0] === 255 && buffer[1] === 216 && buffer[2] === 255;
-    if (!png && !jpeg) throw new Error('The review screenshot must be a PNG or JPEG file');
+    if (!isPngOrJpeg(buffer)) throw new Error('The review screenshot must be a PNG or JPEG file');
     let deletedId: string | undefined;
     if (args.replaceExisting) {
       const existing = await this.getSubscriptionReviewScreenshot(args).catch(error => {

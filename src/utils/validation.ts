@@ -1,7 +1,15 @@
 import { McpError, ErrorCode } from "@modelcontextprotocol/sdk/types.js";
 
-export function validateRequired(params: Record<string, any>, requiredFields: string[]): void {
-  const missingFields = requiredFields.filter(field => !params[field]);
+export function validateRequired(
+  params: Record<string, any>,
+  requiredFields: string[],
+  allowEmptyFields: string[] = []
+): void {
+  const missingFields = requiredFields.filter(field =>
+    params[field] === undefined ||
+    params[field] === null ||
+    (params[field] === '' && !allowEmptyFields.includes(field))
+  );
   
   if (missingFields.length > 0) {
     throw new McpError(
@@ -29,8 +37,10 @@ export function validateEnum<T extends string>(
 }
 
 export function sanitizeLimit(limit?: number, max = 200): number {
-  if (!limit) return 100;
-  return Math.min(Math.max(1, Number(limit)), max);
+  if (limit === undefined || limit === null) return 100;
+  const value = Number(limit);
+  if (!Number.isFinite(value)) return 100;
+  return Math.min(Math.max(Math.floor(value), 1), max);
 }
 
 export function buildFilterParams(filter: Record<string, any> = {}): Record<string, string> {

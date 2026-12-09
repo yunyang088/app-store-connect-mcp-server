@@ -55,6 +55,17 @@ test('updateAppInfoLocalization keeps direct localization ID compatibility', asy
   assert.equal(calls[0].url, '/appInfoLocalizations/direct-id');
 });
 
+test('updateAppInfoLocalization can clear a field with an empty value', async () => {
+  const { calls, handlers } = fakeClient();
+  await handlers.updateAppInfoLocalization({
+    appInfoLocalizationId: 'direct-id',
+    field: 'subtitle',
+    value: ''
+  });
+
+  assert.deepEqual(calls[0].body.data.attributes, { subtitle: '' });
+});
+
 test('listAppSearchKeywords uses the app searchKeywords collection', async () => {
   const calls = [];
   const handlers = new AppHandlers({

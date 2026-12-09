@@ -22,11 +22,7 @@ import {
   ListInAppPurchasesResponse,
   ListInAppPurchaseVersionsResponse
 } from '../types/index.js';
-import { validateRequired, sanitizeLimit, fetchAllPages, resolveTerritoryIds, sleep, uploadChunks } from '../utils/index.js';
-
-const isPngOrJpeg = (buf: Buffer) =>
-  (buf.length >= 8 && buf.readUInt32BE(0) === 0x89504e47 && buf.readUInt32BE(4) === 0x0d0a1a0a) ||
-  (buf.length >= 3 && buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff);
+import { validateRequired, sanitizeLimit, fetchAllPages, resolveTerritoryIds, sleep, uploadChunks, isPngOrJpeg } from '../utils/index.js';
 
 // 审核截图提交后服务端异步处理，这两个状态表示还没出结果
 const SCREENSHOT_PROCESSING_STATES = ['AWAITING_UPLOAD', 'UPLOAD_COMPLETE'];

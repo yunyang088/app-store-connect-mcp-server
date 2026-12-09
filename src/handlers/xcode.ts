@@ -1,9 +1,8 @@
-import { exec } from 'child_process';
+import { execFile } from 'child_process';
 import { promisify } from 'util';
 import { existsSync, statSync } from 'fs';
-import path from 'path';
 
-const execAsync = promisify(exec);
+const execFileAsync = promisify(execFile);
 
 export interface ListSchemesArgs {
   projectPath: string;
@@ -39,11 +38,11 @@ export class XcodeHandlers {
     }
 
     try {
-      const command = isWorkspace 
-        ? `xcodebuild -workspace "${projectPath}" -list`
-        : `xcodebuild -project "${projectPath}" -list`;
-
-      const { stdout, stderr } = await execAsync(command);
+      const projectOption = isWorkspace ? '-workspace' : '-project';
+      const { stdout, stderr } = await execFileAsync('xcodebuild', [projectOption, projectPath, '-list'], {
+        timeout: 60_000,
+        maxBuffer: 1024 * 1024
+      });
 
       if (stderr && stderr.trim() !== '') {
         console.error('xcodebuild stderr:', stderr);
@@ -52,17 +51,10 @@ export class XcodeHandlers {
       const schemes = this.parseXcodebuildOutput(stdout);
       
       return {
-        content: [
-          {
-            type: "text",
-            text: JSON.stringify({
-              projectPath,
-              projectType: isWorkspace ? 'workspace' : 'project',
-              schemes,
-              totalSchemes: schemes.length
-            }, null, 2)
-          }
-        ]
+        projectPath,
+        projectType: isWorkspace ? 'workspace' : 'project',
+        schemes,
+        totalSchemes: schemes.length
       };
     } catch (error: any) {
       throw new Error(`Failed to list schemes: ${error.message}`);
@@ -88,8 +80,11 @@ export class XcodeHandlers {
         }
 
         if (trimmedLine && !trimmedLine.startsWith('Information about project')) {
-          const isShared = !trimmedLine.startsWith('    ');
-          const schemeName = trimmedLine.trim();
+          // Shared schemes sit at the section's base indentation (4 spaces);
+          // deeper-indented entries are not shared. Must inspect the raw
+          // line: checking the trimmed line made every scheme "shared".
+          const isShared = line.startsWith('    ') && !line.startsWith('        ');
+          const schemeName = trimmedLine;
           
           if (schemeName) {
             schemes.push({

@@ -1,3 +1,4 @@
+import axios from 'axios';
 import { AppStoreConnectClient } from '../services/index.js';
 import { 
   ListBetaGroupsResponse, 
@@ -204,8 +205,13 @@ export class BetaHandlers {
     if (downloadScreenshot && screenshots && screenshots.length > 0) {
       try {
         const screenshot = screenshots[0];
+        // The screenshot URL comes from the API response; only fetch https
+        // URLs so a malformed response cannot turn this into an SSRF probe
+        // against internal http services.
+        if (!screenshot.url || !screenshot.url.startsWith('https://')) {
+          throw new Error('Beta feedback screenshot URL is not https');
+        }
         console.error(`Downloading screenshot from: ${screenshot.url.substring(0, 100)}...`);
-        const axios = (await import('axios')).default;
         
         const imageResponse = await axios.get(screenshot.url, {
           responseType: 'arraybuffer',
@@ -216,17 +222,22 @@ export class BetaHandlers {
           }
         });
 
-        // Convert to base64
+        // Convert to base64. Only trust an image/* content type from the
+        // remote server; anything else would land in an image content
+        // block with a bogus MIME type.
         const base64Data = Buffer.from(imageResponse.data).toString('base64');
-        const mimeType = imageResponse.headers['content-type'] || 'image/jpeg';
+        const contentType = String(imageResponse.headers['content-type'] || '').split(';')[0].trim().toLowerCase();
+        const mimeType = contentType.startsWith('image/') ? contentType : 'image/jpeg';
 
-        // Return response with both data and image content
+        // Return the message as a standard MCP content array (the caller
+        // in index.ts forwards `content` verbatim). The feedback metadata
+        // rides in the text block: a non-standard `toolResult` field would
+        // be stripped by clients, silently dropping it.
         return {
-          toolResult: response,
           content: [
             {
               type: "text",
-              text: `Beta feedback screenshot (${screenshot.width}x${screenshot.height}) - ${response.data.attributes.comment || 'No comment'}`
+              text: `Beta feedback screenshot (${screenshot.width}x${screenshot.height}) - ${response.data.attributes.comment || 'No comment'}\n${JSON.stringify(response, null, 2)}`
             },
             {
               type: "image",

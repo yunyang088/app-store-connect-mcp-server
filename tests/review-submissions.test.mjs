@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import axios from 'axios';
 import { REVIEW_ITEM_TYPES, ReviewSubmissionHandlers } from '../dist/src/handlers/reviewSubmissions.js';
 import { VersionImageHandlers } from '../dist/src/handlers/versionImages.js';
 import { InAppPurchaseHandlers } from '../dist/src/handlers/inAppPurchases.js';
@@ -104,7 +105,8 @@ test('review item relationships match Apple OpenAPI 4.6.1, including the experim
   assert.equal(calls.at(-1).params.include, 'appEvent,appAssetLibraryImage');
 });
 
-test('version image upload uses v2 reservation and uploaded-only commit', async () => {
+test('version image upload uses v2 reservation and uploaded-only commit', async t => {
+  t.mock.method(axios, 'request', async () => ({}));
   const directory = await mkdtemp(join(tmpdir(), 'asc-version-image-'));
   try {
     const filePath = join(directory, 'promotion.png');
@@ -112,7 +114,7 @@ test('version image upload uses v2 reservation and uploaded-only commit', async 
     await writeFile(filePath, png);
     const { calls, client } = fakeClient((method, url) => {
       if (method === 'post' && url === 'https://api.appstoreconnect.apple.com/v2/subscriptionImages') {
-        return single('subscriptionImages', 'image', { uploadOperations: [] });
+        return single('subscriptionImages', 'image', { uploadOperations: [{ method: 'PUT', url: 'https://example.invalid/part', offset: 0, length: png.length }] });
       }
       if (method === 'patch') return single('subscriptionImages', 'image', { state: 'UPLOAD_COMPLETE' });
     });

@@ -1,0 +1,11 @@
+.git
+node_modules
+dist
+build
+.DS_Store
+.env
+.env.*
+*.p8
+AuthKey_*.p8
+3.2.json
+*.tgz

@@ -44,12 +44,13 @@ export async function resolveEditableAppInfoId(client: AppStoreConnectClient, ap
     { limit: sanitizeLimit(100) }
   );
 
+  // A REPLACED app info is a dead copy: never fall back to it, or writes
+  // silently target the wrong (read-only) app info instead of failing here.
   const info =
     infos.data.find(i => EDITABLE_APP_INFO_STATES.includes(i.attributes.state ?? '')) ||
-    infos.data.find(i => !READ_ONLY_APP_INFO_STATES.has(i.attributes.state ?? '') && i.attributes.state !== 'REPLACED') ||
-    infos.data.find(i => !READ_ONLY_APP_INFO_STATES.has(i.attributes.state ?? ''));
+    infos.data.find(i => !READ_ONLY_APP_INFO_STATES.has(i.attributes.state ?? '') && i.attributes.state !== 'REPLACED');
   if (!info) {
-    throw new Error(`No app info found for app ${appId}`);
+    throw new Error(`No editable app info found for app ${appId}`);
   }
 
   return info.id;
@@ -246,7 +247,7 @@ export class LocalizationHandlers {
   }): Promise<AppInfoLocalizationResponse> {
     const { field, value } = args;
     
-    validateRequired(args, ['field', 'value']);
+    validateRequired(args, ['field', 'value'], ['value']);
 
     // A localization ID from the live app info becomes read-only when a new
     // version creates an editable app info copy. Resolve appId + locale against
@@ -305,7 +306,7 @@ export class LocalizationHandlers {
   }): Promise<AppStoreVersionLocalizationResponse> {
     const { localizationId, field, value } = args;
     
-    validateRequired(args, ['localizationId', 'field', 'value']);
+    validateRequired(args, ['localizationId', 'field', 'value'], ['value']);
     
     // Validate field
     const validFields: AppStoreVersionLocalizationField[] = [
