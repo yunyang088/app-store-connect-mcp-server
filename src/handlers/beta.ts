@@ -9,7 +9,7 @@ import {
   ListBetaFeedbackScreenshotSubmissionsResponse,
   BetaFeedbackScreenshotSubmissionResponse
 } from '../types/index.js';
-import { validateRequired, sanitizeLimit } from '../utils/index.js';
+import { ArgumentError, validateRequired, sanitizeLimit, isAppleHost } from '../utils/index.js';
 import { AppHandlers } from './apps.js';
 
 export class BetaHandlers {
@@ -114,7 +114,7 @@ export class BetaHandlers {
     
     // Require either appId or bundleId
     if (!appId && !bundleId) {
-      throw new Error('Either appId or bundleId must be provided');
+      throw new ArgumentError('Either appId or bundleId must be provided');
     }
     
     // If bundleId is provided but not appId, look up the app
@@ -179,7 +179,7 @@ export class BetaHandlers {
     const { feedbackId, includeBuilds = false, includeTesters = false, downloadScreenshot = true } = args;
     
     if (!feedbackId) {
-      throw new Error('feedbackId is required');
+      throw new ArgumentError('feedbackId is required');
     }
 
     const params: Record<string, any> = {};
@@ -205,15 +205,21 @@ export class BetaHandlers {
     if (downloadScreenshot && screenshots && screenshots.length > 0) {
       try {
         const screenshot = screenshots[0];
-        // The screenshot URL comes from the API response; only fetch https
-        // URLs so a malformed response cannot turn this into an SSRF probe
-        // against internal http services.
-        if (!screenshot.url || !screenshot.url.startsWith('https://')) {
-          throw new Error('Beta feedback screenshot URL is not https');
+        // The screenshot URL comes from the API response; only fetch Apple
+        // https URLs so a malformed response cannot turn this into an SSRF
+        // probe against internal or third-party services.
+        let screenshotUrl: URL;
+        try {
+          screenshotUrl = new URL(screenshot.url);
+        } catch {
+          throw new Error('Beta feedback screenshot URL is invalid');
         }
-        console.error(`Downloading screenshot from: ${screenshot.url.substring(0, 100)}...`);
+        if (screenshotUrl.protocol !== 'https:' || !isAppleHost(screenshotUrl.hostname)) {
+          throw new Error(`Beta feedback screenshot host (${screenshotUrl.hostname}) is not an Apple https host`);
+        }
+        console.error(`Downloading screenshot from: ${screenshotUrl.origin}${screenshotUrl.pathname.substring(0, 100)}...`);
         
-        const imageResponse = await axios.get(screenshot.url, {
+        const imageResponse = await axios.get(screenshotUrl.href, {
           responseType: 'arraybuffer',
           timeout: 10000, // 10 second timeout
           maxContentLength: 5 * 1024 * 1024, // 5MB max

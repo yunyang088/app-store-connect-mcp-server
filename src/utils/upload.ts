@@ -2,6 +2,7 @@ import axios from 'axios';
 import { createHash } from 'crypto';
 import { open, stat } from 'fs/promises';
 import type { UploadOperation } from '../types/index.js';
+import { isAppleHost } from './urls.js';
 
 export const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -38,6 +39,9 @@ function validateUploadOperations(operations: UploadOperation[], totalSize: numb
     }
     if (url.protocol !== 'https:') {
       throw new Error(`Upload operation ${index} URL must use https`);
+    }
+    if (!isAppleHost(url.hostname)) {
+      throw new Error(`Upload operation ${index} URL host (${url.hostname}) is not an Apple host; update the allowed host suffixes in utils/urls.ts if Apple changed its upload CDN`);
     }
     if (!Number.isInteger(op.offset) || op.offset < 0 ||
         !Number.isInteger(op.length) || op.length < 1 ||

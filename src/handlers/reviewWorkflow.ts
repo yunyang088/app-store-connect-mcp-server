@@ -3,7 +3,7 @@ import path from 'node:path';
 import axios from 'axios';
 import { API_V2_BASE, type AppStoreConnectClient } from '../services/index.js';
 import type { ApiErrorResponse, AppStoreReviewDetailAttributes, JsonApiListResponse, JsonApiSingleResponse, UploadOperation } from '../types/index.js';
-import { md5File, sanitizeLimit, uploadFileChunks, validateRequired } from '../utils/index.js';
+import { ArgumentError, md5File, sanitizeLimit, uploadFileChunks, validateRequired } from '../utils/index.js';
 
 export const PHASED_RELEASE_STATES = ['INACTIVE', 'ACTIVE', 'PAUSED', 'COMPLETE'] as const;
 export const BETA_REVIEW_STATES = ['WAITING_FOR_REVIEW', 'IN_REVIEW', 'REJECTED', 'APPROVED'] as const;
@@ -51,9 +51,9 @@ export class ReviewWorkflowHandlers {
   async uploadAppStoreReviewAttachment(args: { appStoreReviewDetailId: string; filePath: string }) {
     const { appStoreReviewDetailId, filePath } = args;
     validateRequired(args, ['appStoreReviewDetailId', 'filePath']);
-    if (!path.isAbsolute(filePath)) throw new Error('filePath must be an absolute path');
+    if (!path.isAbsolute(filePath)) throw new ArgumentError('filePath must be an absolute path');
     const fileInfo = await stat(filePath);
-    if (!fileInfo.isFile() || fileInfo.size < 1) throw new Error('filePath must point to a non-empty file');
+    if (!fileInfo.isFile() || fileInfo.size < 1) throw new ArgumentError('filePath must point to a non-empty file');
     const sourceFileChecksum = await md5File(filePath);
     const reserved = await this.createRelated(
       'appStoreReviewAttachments', 'appStoreReviewDetail', 'appStoreReviewDetails', appStoreReviewDetailId,
@@ -127,7 +127,7 @@ export class ReviewWorkflowHandlers {
 
   async updateBetaAppReviewDetail({ betaAppReviewDetailId, ...attributes }: { betaAppReviewDetailId: string } & AppStoreReviewDetailAttributes) {
     validateRequired({ betaAppReviewDetailId }, ['betaAppReviewDetailId']);
-    if (!Object.keys(attributes).length) throw new Error('Provide at least one TestFlight review detail field to update');
+    if (!Object.keys(attributes).length) throw new ArgumentError('Provide at least one TestFlight review detail field to update');
     return this.updateAttributes('betaAppReviewDetails', betaAppReviewDetailId, attributes);
   }
 

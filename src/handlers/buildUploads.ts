@@ -6,29 +6,29 @@ import {
   BuildUploadPlatform,
   BuildUploadResponse
 } from '../types/index.js';
-import { md5File, uploadFileChunks } from '../utils/index.js';
+import { ArgumentError, md5File, uploadFileChunks } from '../utils/index.js';
 import { validateRequired } from '../utils/validation.js';
 
 const PLATFORMS: BuildUploadPlatform[] = ['IOS', 'MAC_OS', 'TV_OS', 'VISION_OS'];
 function validatePlatform(value: string): asserts value is BuildUploadPlatform {
   if (!PLATFORMS.includes(value as BuildUploadPlatform)) {
-    throw new Error(`Invalid platform: ${value}. Valid values are: ${PLATFORMS.join(', ')}`);
+    throw new ArgumentError(`Invalid platform: ${value}. Valid values are: ${PLATFORMS.join(', ')}`);
   }
 }
 
 function validateFile(filePath: string, platform: BuildUploadPlatform): void {
   if (!path.isAbsolute(filePath)) {
-    throw new Error('filePath must be an absolute path');
+    throw new ArgumentError('filePath must be an absolute path');
   }
   const extension = path.extname(filePath).toLowerCase();
   if (extension !== '.ipa' && extension !== '.pkg') {
-    throw new Error('filePath must point to an .ipa or .pkg file');
+    throw new ArgumentError('filePath must point to an .ipa or .pkg file');
   }
   if (platform === 'MAC_OS' && extension !== '.pkg') {
-    throw new Error('MAC_OS builds must use a .pkg file');
+    throw new ArgumentError('MAC_OS builds must use a .pkg file');
   }
   if (platform !== 'MAC_OS' && extension !== '.ipa') {
-    throw new Error(`${platform} builds must use an .ipa file`);
+    throw new ArgumentError(`${platform} builds must use an .ipa file`);
   }
 }
 
@@ -56,10 +56,10 @@ export class BuildUploadHandlers {
 
     const fileInfo = await stat(filePath);
     if (!fileInfo.isFile() || fileInfo.size < 1) {
-      throw new Error('filePath must point to a non-empty file');
+      throw new ArgumentError('filePath must point to a non-empty file');
     }
     if (fileInfo.size > Number.MAX_SAFE_INTEGER) {
-      throw new Error('The build file is too large for App Store Connect API JSON metadata');
+      throw new ArgumentError('The build file is too large for App Store Connect API JSON metadata');
     }
 
     const fileName = path.basename(filePath);

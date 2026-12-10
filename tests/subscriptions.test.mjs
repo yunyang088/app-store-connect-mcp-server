@@ -80,7 +80,7 @@ function fakeClient(respond) {
       if (method === 'delete') return undefined;
       if (body.data.type === 'subscriptionAppStoreReviewScreenshots') {
         const attrs = body.data.attributes ?? {};
-        return single(body.data.type, 'created', { ...attrs, uploadOperations: [{ method: 'PUT', url: 'https://example.invalid/part', offset: 0, length: attrs.fileSize }] });
+        return single(body.data.type, 'created', { ...attrs, uploadOperations: [{ method: 'PUT', url: 'https://api.appstoreconnect.apple.com/part', offset: 0, length: attrs.fileSize }] });
       }
       return single(body.data.type, body.data.id ?? 'created', body.data.attributes ?? {});
     };
@@ -301,7 +301,8 @@ test('the stdio server registers shipping tools, rejects removed reports, and va
       assert.equal(tools.length, 76 + subscriptionTools.length + reviewSubmissionTools.length + reviewWorkflowTools.length + versionImageTools.length + customProductPageTools.length + appEventTools.length + productPageOptimizationTools.length + 2);
       assert.equal(tools.some(tool => /analytics|sales_report|finance_report/.test(tool.name)), false);
       assert.ok(tools.some(tool => tool.name === 'list_app_search_keywords'));
-      assert.equal(client.getServerVersion().version, '1.10.0');
+      const { version } = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'));
+      assert.equal(client.getServerVersion().version, version);
       for (const tool of subscriptionTools) {
         const registered = tools.find(item => item.name === tool.name);
         assert.ok(registered, tool.name);

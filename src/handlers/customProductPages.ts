@@ -1,6 +1,6 @@
 import { AppStoreConnectClient } from '../services/index.js';
 import { JsonApiListResponse, JsonApiSingleResponse } from '../types/index.js';
-import { fetchAllPages, sanitizeLimit, validateRequired } from '../utils/index.js';
+import { ArgumentError, fetchAllPages, sanitizeLimit, validateRequired } from '../utils/index.js';
 
 const endpoint = (type: string, id: string) => `/${type}/${encodeURIComponent(id)}`;
 const ref = (type: string, id: string) => ({ data: { type, id } });
@@ -41,7 +41,7 @@ export class CustomProductPageHandlers {
   }) {
     validateRequired(args, ['appId', 'name', 'locale']);
     if (!args.appStoreVersionTemplateId && !args.customProductPageTemplateId) {
-      throw new Error('Provide appStoreVersionTemplateId or customProductPageTemplateId to create a custom product page from an existing product page');
+      throw new ArgumentError('Provide appStoreVersionTemplateId or customProductPageTemplateId to create a custom product page from an existing product page');
     }
     const versionId = '${new-appCustomProductPageVersion-id}';
     const localizationId = '${new-appCustomProductPageLocalization-id}';
@@ -88,7 +88,7 @@ export class CustomProductPageHandlers {
     const attributes = Object.fromEntries(
       Object.entries({ name: args.name, visible: args.visible }).filter(([, value]) => value !== undefined)
     );
-    if (!Object.keys(attributes).length) throw new Error('Provide name or visible to update');
+    if (!Object.keys(attributes).length) throw new ArgumentError('Provide name or visible to update');
     return this.client.patch<JsonApiSingleResponse>(endpoint('appCustomProductPages', args.customProductPageId), {
       data: { type: 'appCustomProductPages', id: args.customProductPageId, attributes }
     });
@@ -130,7 +130,7 @@ export class CustomProductPageHandlers {
 
   async updateCustomProductPageVersion(args: { customProductPageVersionId: string; deepLink?: string | null }) {
     validateRequired(args, ['customProductPageVersionId']);
-    if (args.deepLink === undefined) throw new Error('deepLink is required to update a custom product page version');
+    if (args.deepLink === undefined) throw new ArgumentError('deepLink is required to update a custom product page version');
     return this.client.patch<JsonApiSingleResponse>(
       endpoint('appCustomProductPageVersions', args.customProductPageVersionId),
       {
@@ -183,7 +183,7 @@ export class CustomProductPageHandlers {
     promotionalText?: string | null;
   }) {
     validateRequired(args, ['customProductPageLocalizationId']);
-    if (args.promotionalText === undefined) throw new Error('promotionalText is required to update a localization');
+    if (args.promotionalText === undefined) throw new ArgumentError('promotionalText is required to update a localization');
     return this.client.patch<JsonApiSingleResponse>(
       endpoint('appCustomProductPageLocalizations', args.customProductPageLocalizationId),
       {
@@ -220,7 +220,7 @@ export class CustomProductPageHandlers {
 
   async setCustomProductPageSearchKeywords(args: { customProductPageLocalizationId: string; keywordIds: string[] }) {
     validateRequired(args, ['customProductPageLocalizationId', 'keywordIds']);
-    if (!Array.isArray(args.keywordIds)) throw new Error('keywordIds must be an array');
+    if (!Array.isArray(args.keywordIds)) throw new ArgumentError('keywordIds must be an array');
     await this.client.post(
       `/appCustomProductPageLocalizations/${encodeURIComponent(args.customProductPageLocalizationId)}/relationships/searchKeywords`,
       { data: args.keywordIds.map(id => ({ type: 'appKeywords', id })) }
@@ -230,7 +230,7 @@ export class CustomProductPageHandlers {
 
   async removeCustomProductPageSearchKeywords(args: { customProductPageLocalizationId: string; keywordIds: string[] }) {
     validateRequired(args, ['customProductPageLocalizationId', 'keywordIds']);
-    if (!Array.isArray(args.keywordIds)) throw new Error('keywordIds must be an array');
+    if (!Array.isArray(args.keywordIds)) throw new ArgumentError('keywordIds must be an array');
     await this.client.delete(
       `/appCustomProductPageLocalizations/${encodeURIComponent(args.customProductPageLocalizationId)}/relationships/searchKeywords`,
       { data: args.keywordIds.map(id => ({ type: 'appKeywords', id })) }

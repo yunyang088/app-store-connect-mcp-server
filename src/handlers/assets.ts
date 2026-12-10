@@ -11,7 +11,7 @@ import {
   AssetLibraryVideoResponse,
   AssetPlacementType
 } from '../types/index.js';
-import { validateRequired, sanitizeLimit, sleep, uploadChunks } from '../utils/index.js';
+import { ArgumentError, validateRequired, sanitizeLimit, sleep, uploadChunks } from '../utils/index.js';
 
 const VIDEO_EXTENSIONS = ['.mov', '.m4v', '.mp4'];
 // 上传后服务端异步处理（校验尺寸/格式），这些状态表示还没出结果；
@@ -143,7 +143,7 @@ export class AssetLibraryHandlers {
     } = args;
     validateRequired(args, ['placementType']);
     if (!imageId === !videoId) {
-      throw new Error('Exactly one of imageId or videoId is required');
+      throw new ArgumentError('Exactly one of imageId or videoId is required');
     }
 
     const targets = [
@@ -153,7 +153,7 @@ export class AssetLibraryHandlers {
       appStoreVersionExperimentTreatmentLocalizationId && { appStoreVersionExperimentTreatmentLocalization: { data: { type: 'appStoreVersionExperimentTreatmentLocalizations', id: appStoreVersionExperimentTreatmentLocalizationId } } }
     ].filter(Boolean);
     if (targets.length !== 1) {
-      throw new Error('Exactly one localization target is required');
+      throw new ArgumentError('Exactly one localization target is required');
     }
 
     return this.client.post<AssetLibraryPlacementResponse>('/appAssetLibraryPlacements', {
@@ -183,7 +183,7 @@ export class AssetLibraryHandlers {
   }): Promise<AssetLibraryPlacementsResponse> {
     const { appStoreVersionLocalizationId, appCustomProductPageLocalizationId, appStoreVersionExperimentTreatmentLocalizationId, placementType, placementGroup, limit = 100 } = args;
     const targets = [appStoreVersionLocalizationId, appCustomProductPageLocalizationId, appStoreVersionExperimentTreatmentLocalizationId].filter(Boolean);
-    if (targets.length !== 1) throw new Error('Exactly one of appStoreVersionLocalizationId, appCustomProductPageLocalizationId or appStoreVersionExperimentTreatmentLocalizationId is required');
+    if (targets.length !== 1) throw new ArgumentError('Exactly one of appStoreVersionLocalizationId, appCustomProductPageLocalizationId or appStoreVersionExperimentTreatmentLocalizationId is required');
     const path = appStoreVersionLocalizationId
       ? `/appStoreVersionLocalizations/${encodeURIComponent(appStoreVersionLocalizationId)}/placements`
       : appCustomProductPageLocalizationId
@@ -234,7 +234,7 @@ export class AssetLibraryHandlers {
       }
     ].filter(Boolean);
     if (localizationRelationships.length !== 1) {
-      throw new Error('Exactly one localization target is required');
+      throw new ArgumentError('Exactly one localization target is required');
     }
 
     return this.client.post('/appAssetLibraryPlacementOrderingRequests', {
@@ -252,7 +252,7 @@ export class AssetLibraryHandlers {
   async deleteAssetLibraryMedia(args: { imageId?: string; videoId?: string }): Promise<{ success: boolean; id: string }> {
     const { imageId, videoId } = args;
     if (!imageId === !videoId) {
-      throw new Error('Exactly one of imageId or videoId is required');
+      throw new ArgumentError('Exactly one of imageId or videoId is required');
     }
     const id = (imageId ?? videoId)!;
     await this.client.delete(imageId ? `/appAssetLibraryImages/${id}` : `/appAssetLibraryVideos/${id}`);

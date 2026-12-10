@@ -1,6 +1,6 @@
 import { AppStoreConnectClient } from '../services/index.js';
 import { JsonApiListResponse, JsonApiSingleResponse } from '../types/index.js';
-import { fetchAllPages, sanitizeLimit, validateRequired } from '../utils/index.js';
+import { ArgumentError, fetchAllPages, sanitizeLimit, validateRequired } from '../utils/index.js';
 
 const endpoint = (type: string, id: string) => `/${type}/${encodeURIComponent(id)}`;
 const ref = (type: string, id: string) => ({ data: { type, id } });
@@ -100,7 +100,7 @@ export class AppEventHandlers {
         territorySchedules: args.territorySchedules
       }).filter(([, value]) => value !== undefined)
     );
-    if (!Object.keys(attributes).length) throw new Error('Provide at least one event field to update');
+    if (!Object.keys(attributes).length) throw new ArgumentError('Provide at least one event field to update');
     return this.client.patch<JsonApiSingleResponse>(endpoint('appEvents', args.appEventId), {
       data: { type: 'appEvents', id: args.appEventId, attributes }
     });
@@ -160,7 +160,7 @@ export class AppEventHandlers {
         longDescription: args.longDescription
       }).filter(([, value]) => value !== undefined)
     );
-    if (!Object.keys(attributes).length) throw new Error('Provide at least one localization field to update');
+    if (!Object.keys(attributes).length) throw new ArgumentError('Provide at least one localization field to update');
     return this.client.patch<JsonApiSingleResponse>(
       endpoint('appEventLocalizations', args.appEventLocalizationId),
       { data: { type: 'appEventLocalizations', id: args.appEventLocalizationId, attributes } }

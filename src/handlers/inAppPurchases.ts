@@ -22,7 +22,7 @@ import {
   ListInAppPurchasesResponse,
   ListInAppPurchaseVersionsResponse
 } from '../types/index.js';
-import { validateRequired, sanitizeLimit, fetchAllPages, resolveTerritoryIds, sleep, uploadChunks, isPngOrJpeg } from '../utils/index.js';
+import { ArgumentError, validateRequired, sanitizeLimit, fetchAllPages, resolveTerritoryIds, sleep, uploadChunks, isPngOrJpeg } from '../utils/index.js';
 
 // 审核截图提交后服务端异步处理，这两个状态表示还没出结果
 const SCREENSHOT_PROCESSING_STATES = ['AWAITING_UPLOAD', 'UPLOAD_COMPLETE'];
@@ -112,7 +112,7 @@ export class InAppPurchaseHandlers {
     const { inAppPurchaseId, name, reviewNote, familySharable } = args;
     validateRequired(args, ['inAppPurchaseId']);
     if (name === undefined && reviewNote === undefined && familySharable === undefined) {
-      throw new Error('At least one of name, reviewNote or familySharable is required');
+      throw new ArgumentError('At least one of name, reviewNote or familySharable is required');
     }
 
     const requestData: InAppPurchaseUpdateRequest = {
@@ -199,7 +199,7 @@ export class InAppPurchaseHandlers {
   }): Promise<ListInAppPurchaseLocalizationsResponse> {
     const { inAppPurchaseVersionId, inAppPurchaseId, limit = 100 } = args;
     if (!inAppPurchaseVersionId === !inAppPurchaseId) {
-      throw new Error('Exactly one of inAppPurchaseVersionId or inAppPurchaseId is required');
+      throw new ArgumentError('Exactly one of inAppPurchaseVersionId or inAppPurchaseId is required');
     }
 
     const versionId = inAppPurchaseVersionId ?? await this.resolveLatestVersionId(inAppPurchaseId!);
@@ -222,7 +222,7 @@ export class InAppPurchaseHandlers {
     const { inAppPurchaseId, locale, name, description } = args;
     validateRequired(args, ['locale', 'name']);
     if (!args.inAppPurchaseVersionId && !inAppPurchaseId) {
-      throw new Error('Either inAppPurchaseVersionId or inAppPurchaseId is required');
+      throw new ArgumentError('Either inAppPurchaseVersionId or inAppPurchaseId is required');
     }
 
     const attributes = { locale, name, ...(description !== undefined && { description }) };
@@ -247,7 +247,7 @@ export class InAppPurchaseHandlers {
     const { localizationId, name, description } = args;
     validateRequired(args, ['localizationId']);
     if (name === undefined && description === undefined) {
-      throw new Error('At least one of name or description is required');
+      throw new ArgumentError('At least one of name or description is required');
     }
 
     const body = {
@@ -430,7 +430,7 @@ export class InAppPurchaseHandlers {
     const { inAppPurchaseId, availableInNewTerritories, territoryIds, excludeTerritoryIds } = args;
     validateRequired(args, ['inAppPurchaseId']);
     if (typeof availableInNewTerritories !== 'boolean') {
-      throw new Error('availableInNewTerritories (boolean) is required');
+      throw new ArgumentError('availableInNewTerritories (boolean) is required');
     }
 
     const ids = await resolveTerritoryIds(this.client, territoryIds, excludeTerritoryIds);
@@ -461,7 +461,7 @@ export class InAppPurchaseHandlers {
     const fileName = path.basename(filePath);
     // 先在本地确认格式：替换时要先删旧图，新图格式不对时不能等删完才发现
     if (!isPngOrJpeg(buf)) {
-      throw new Error(`${fileName} is not a PNG or JPEG image`);
+      throw new ArgumentError(`${fileName} is not a PNG or JPEG image`);
     }
 
     // 每个内购只能有一张审核截图，所以替换时只能先删旧的再传新的

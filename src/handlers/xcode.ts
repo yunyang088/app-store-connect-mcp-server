@@ -1,3 +1,4 @@
+import { ArgumentError } from '../utils/index.js';
 import { execFile } from 'child_process';
 import { promisify } from 'util';
 import { existsSync, statSync } from 'fs';
@@ -18,23 +19,23 @@ export class XcodeHandlers {
     const { projectPath } = args;
 
     if (!projectPath) {
-      throw new Error('Project path is required');
+      throw new ArgumentError('Project path is required');
     }
 
     if (!existsSync(projectPath)) {
-      throw new Error(`Project path does not exist: ${projectPath}`);
+      throw new ArgumentError(`Project path does not exist: ${projectPath}`);
     }
 
     const stats = statSync(projectPath);
     if (!stats.isDirectory()) {
-      throw new Error(`Project path is not a directory: ${projectPath}`);
+      throw new ArgumentError(`Project path is not a directory: ${projectPath}`);
     }
 
     const isWorkspace = projectPath.endsWith('.xcworkspace');
     const isProject = projectPath.endsWith('.xcodeproj');
 
     if (!isWorkspace && !isProject) {
-      throw new Error('Project path must be either a .xcworkspace or .xcodeproj file');
+      throw new ArgumentError('Project path must be either a .xcworkspace or .xcodeproj file');
     }
 
     try {

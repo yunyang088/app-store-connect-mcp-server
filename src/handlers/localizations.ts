@@ -17,7 +17,7 @@ import {
   AppInfoLocalizationUpdateRequest,
   AppInfoLocalizationField
 } from '../types/index.js';
-import { validateRequired, validateEnum, sanitizeLimit } from '../utils/index.js';
+import { ArgumentError, validateRequired, validateEnum, sanitizeLimit } from '../utils/index.js';
 
 const EDITABLE_APP_INFO_STATES = [
   'PREPARE_FOR_SUBMISSION',
@@ -177,7 +177,7 @@ export class LocalizationHandlers {
     let appInfoId = args.appInfoId;
     if (!appInfoId) {
       if (!appId) {
-        throw new Error('Either appInfoId or appId is required');
+        throw new ArgumentError('Either appInfoId or appId is required');
       }
       appInfoId = await resolveEditableAppInfoId(this.client, appId);
     }
@@ -205,7 +205,7 @@ export class LocalizationHandlers {
     let appInfoId = args.appInfoId;
     if (!appInfoId) {
       if (!args.appId) {
-        throw new Error('Either appInfoId or appId is required');
+        throw new ArgumentError('Either appInfoId or appId is required');
       }
       appInfoId = await resolveEditableAppInfoId(this.client, args.appId);
     }
@@ -255,7 +255,7 @@ export class LocalizationHandlers {
     let appInfoLocalizationId = args.appInfoLocalizationId;
     if (args.appId) {
       if (!args.locale) {
-        throw new Error('locale is required when appId is provided');
+        throw new ArgumentError('locale is required when appId is provided');
       }
       const editableAppInfoId = await resolveEditableAppInfoId(this.client, args.appId);
       const localizations = await this.client.get<ListAppInfoLocalizationsResponse>(
@@ -270,7 +270,7 @@ export class LocalizationHandlers {
       }
     }
     if (!appInfoLocalizationId) {
-      throw new Error('Either appInfoLocalizationId, or appId and locale, is required');
+      throw new ArgumentError('Either appInfoLocalizationId, or appId and locale, is required');
     }
     
     // Validate field
@@ -280,7 +280,7 @@ export class LocalizationHandlers {
     ];
     
     if (!validFields.includes(field)) {
-      throw new Error(`Invalid field: ${field}. Must be one of: ${validFields.join(', ')}`);
+      throw new ArgumentError(`Invalid field: ${field}. Must be one of: ${validFields.join(', ')}`);
     }
     
     const requestData: AppInfoLocalizationUpdateRequest = {
@@ -315,7 +315,7 @@ export class LocalizationHandlers {
     ];
     
     if (!validFields.includes(field)) {
-      throw new Error(`Invalid field: ${field}. Must be one of: ${validFields.join(', ')}`);
+      throw new ArgumentError(`Invalid field: ${field}. Must be one of: ${validFields.join(', ')}`);
     }
     
     const requestData: AppStoreVersionLocalizationUpdateRequest = {
@@ -361,17 +361,17 @@ export class LocalizationHandlers {
     // Validate version string format
     const versionRegex = /^\d+\.\d+(\.\d+)?$/;
     if (!versionRegex.test(versionString)) {
-      throw new Error('Version string must be in format X.Y or X.Y.Z (e.g., 1.0 or 1.0.0)');
+      throw new ArgumentError('Version string must be in format X.Y or X.Y.Z (e.g., 1.0 or 1.0.0)');
     }
     
     // Validate release date if provided
     if (earliestReleaseDate) {
       const date = new Date(earliestReleaseDate);
       if (isNaN(date.getTime())) {
-        throw new Error('Invalid release date format. Use ISO 8601 format (e.g., 2024-01-01T00:00:00Z)');
+        throw new ArgumentError('Invalid release date format. Use ISO 8601 format (e.g., 2024-01-01T00:00:00Z)');
       }
       if (releaseType !== 'SCHEDULED') {
-        throw new Error('earliestReleaseDate can only be set when releaseType is SCHEDULED');
+        throw new ArgumentError('earliestReleaseDate can only be set when releaseType is SCHEDULED');
       }
     }
     

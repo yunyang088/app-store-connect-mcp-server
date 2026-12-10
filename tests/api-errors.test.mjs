@@ -45,6 +45,28 @@ test('pagination rejects a next link outside the App Store Connect API', async (
   assert.deepEqual(urls, ['/apps']);
 });
 
+test('pagination counts the first page and dedupes repeated included resources', async () => {
+  const requested = [];
+  const included = { type: 'territories', id: 'USA', attributes: { currency: 'USD' } };
+  const client = {
+    get: async (url) => {
+      requested.push(url);
+      const page = Number(new URL(url, 'https://api.appstoreconnect.apple.com').searchParams.get('page') ?? 1);
+      return {
+        data: [`item-${page}`],
+        included: [included, { type: 'territories', id: `extra-${page}` }],
+        links: page < 3 ? { next: `https://api.appstoreconnect.apple.com/v1/apps?page=${page + 1}` } : {}
+      };
+    }
+  };
+  const result = await fetchAllPages(client, '/apps?page=1', undefined, 3);
+  assert.deepEqual(result.data, ['item-1', 'item-2', 'item-3']);
+  assert.equal(requested.length, 3);
+  assert.equal(result.included.filter((r) => r.id === 'USA').length, 1);
+  assert.equal(result.included.length, 4); // USA once + one per page
+  assert.equal(result.links.next, undefined);
+});
+
 test('pagination fails instead of returning a silently truncated list', async () => {
   const client = {
     get: async (url) => {

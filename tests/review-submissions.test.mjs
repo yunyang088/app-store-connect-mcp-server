@@ -114,7 +114,7 @@ test('version image upload uses v2 reservation and uploaded-only commit', async 
     await writeFile(filePath, png);
     const { calls, client } = fakeClient((method, url) => {
       if (method === 'post' && url === 'https://api.appstoreconnect.apple.com/v2/subscriptionImages') {
-        return single('subscriptionImages', 'image', { uploadOperations: [{ method: 'PUT', url: 'https://example.invalid/part', offset: 0, length: png.length }] });
+        return single('subscriptionImages', 'image', { uploadOperations: [{ method: 'PUT', url: 'https://api.appstoreconnect.apple.com/part', offset: 0, length: png.length }] });
       }
       if (method === 'patch') return single('subscriptionImages', 'image', { state: 'UPLOAD_COMPLETE' });
     });

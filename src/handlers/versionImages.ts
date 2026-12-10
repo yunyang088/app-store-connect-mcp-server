@@ -2,7 +2,7 @@ import { readFile } from 'fs/promises';
 import path from 'path';
 import { AppStoreConnectClient, API_V2_BASE } from '../services/index.js';
 import { JsonApiListResponse, JsonApiSingleResponse, UploadOperation } from '../types/index.js';
-import { fetchAllPages, isPngOrJpeg, sanitizeLimit, sleep, uploadChunks, validateRequired } from '../utils/index.js';
+import { ArgumentError, fetchAllPages, isPngOrJpeg, sanitizeLimit, sleep, uploadChunks, validateRequired } from '../utils/index.js';
 
 export type VersionImageResource = 'inAppPurchase' | 'subscription';
 
@@ -55,7 +55,7 @@ export class VersionImageHandlers {
     const config = IMAGE_CONFIG[args.resource];
     const buffer = await readFile(args.filePath);
     const fileName = path.basename(args.filePath);
-    if (!isPngOrJpeg(buffer)) throw new Error(`${fileName} is not a PNG or JPEG image`);
+    if (!isPngOrJpeg(buffer)) throw new ArgumentError(`${fileName} is not a PNG or JPEG image`);
 
     const created = await this.client.post<JsonApiSingleResponse>(`${API_V2_BASE}/${config.imagePath}`, {
       data: {

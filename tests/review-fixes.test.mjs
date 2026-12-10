@@ -12,6 +12,7 @@ import { sanitizeApiUrl, AppStoreConnectClient } from '../dist/src/services/apps
 import { AuthService } from '../dist/src/services/auth.js';
 import { sanitizeLimit } from '../dist/src/utils/validation.js';
 import { uploadChunks, isPngOrJpeg } from '../dist/src/utils/upload.js';
+import { isAppleHost } from '../dist/src/utils/urls.js';
 import { resolveTerritoryIds } from '../dist/src/utils/territories.js';
 import { resolveEditableAppInfoId } from '../dist/src/handlers/localizations.js';
 import { XcodeHandlers } from '../dist/src/handlers/xcode.js';
@@ -74,7 +75,7 @@ test('uploadChunks rejects reservations that would silently lose bytes', async (
   const buf = Buffer.from('hello');
   await assert.rejects(uploadChunks([], buf), /without upload operations/);
   await assert.rejects(
-    uploadChunks([{ method: 'PUT', url: 'https://example.invalid/p', offset: 4, length: 2 }], buf),
+    uploadChunks([{ method: 'PUT', url: 'https://api.appstoreconnect.apple.com/p', offset: 4, length: 2 }], buf),
     /outside the 5-byte file/
   );
   await assert.rejects(
@@ -85,6 +86,19 @@ test('uploadChunks rejects reservations that would silently lose bytes', async (
     uploadChunks([{ method: 'DELETE', url: 'https://example.invalid/p', offset: 0, length: 5 }], buf),
     /unexpected method/
   );
+  await assert.rejects(
+    uploadChunks([{ method: 'PUT', url: 'https://attacker.example/p', offset: 0, length: 5 }], buf),
+    /host \(attacker\.example\) is not an Apple host/
+  );
+});
+
+test('isAppleHost accepts Apple hosts and rejects lookalikes', () => {
+  for (const host of ['apple.com', 'APPLE.COM', 'apple.com.', 'api.appstoreconnect.apple.com', 'is1-ssl.mzstatic.com', 'sub.mzstatic.com']) {
+    assert.equal(isAppleHost(host), true, host);
+  }
+  for (const host of ['apple.com.evil.com', 'evilapple.com', 'notapple.com', 'mzstatic.com.evil.com', 'localhost', '127.0.0.1', '']) {
+    assert.equal(isAppleHost(host), false, host);
+  }
 });
 
 test('isPngOrJpeg recognizes PNG and JPEG magic only', () => {
@@ -136,7 +150,7 @@ function betaClientWithScreenshot(url) {
 
 test('beta feedback screenshot returns standard MCP content without a toolResult field', async t => {
   t.mock.method(axios, 'get', async () => ({ data: Buffer.from('png-bytes'), headers: { 'content-type': 'image/png; charset=binary' } }));
-  const { handlers } = betaClientWithScreenshot('https://example.invalid/shot.png');
+  const { handlers } = betaClientWithScreenshot('https://is1-ssl.mzstatic.com/shot.png');
   const result = await handlers.getBetaFeedbackScreenshot({ feedbackId: 'fb1' });
   assert.equal('toolResult' in result, false);
   assert.equal(result.content[0].type, 'text');
@@ -149,12 +163,14 @@ test('beta feedback screenshot returns standard MCP content without a toolResult
   });
 });
 
-test('beta feedback screenshot refuses non-https URLs and falls back to the plain response', async t => {
-  const get = t.mock.method(axios, 'get', async () => assert.fail('must not fetch a non-https screenshot URL'));
-  const { response, handlers } = betaClientWithScreenshot('http://127.0.0.1:8500/admin');
-  const result = await handlers.getBetaFeedbackScreenshot({ feedbackId: 'fb1' });
+test('beta feedback screenshot refuses non-https and non-Apple URLs, falling back to the plain response', async t => {
+  const get = t.mock.method(axios, 'get', async () => assert.fail('must not fetch a non-Apple screenshot URL'));
+  for (const url of ['http://127.0.0.1:8500/admin', 'https://attacker.example/shot.png']) {
+    const { response, handlers } = betaClientWithScreenshot(url);
+    const result = await handlers.getBetaFeedbackScreenshot({ feedbackId: 'fb1' });
+    assert.equal(result, response);
+  }
   assert.equal(get.mock.calls.length, 0);
-  assert.equal(result, response);
 });
 
 test('the stdio server lists tools without credentials and only fails API calls', async () => {

@@ -14,8 +14,8 @@ test('review attachment upload reserves the detail relationship, sends the bytes
   const filePath = join(directory, 'notes.txt');
   await writeFile(filePath, 'abc');
   const operations = [
-    { method: 'PUT', url: 'https://example.invalid/part-1', offset: 0, length: 1, requestHeaders: [] },
-    { method: 'PUT', url: 'https://example.invalid/part-2', offset: 1, length: 2, requestHeaders: [] }
+    { method: 'PUT', url: 'https://api.appstoreconnect.apple.com/part-1', offset: 0, length: 1, requestHeaders: [] },
+    { method: 'PUT', url: 'https://api.appstoreconnect.apple.com/part-2', offset: 1, length: 2, requestHeaders: [] }
   ];
   const transfer = t.mock.method(axios, 'request', async () => ({}));
   const client = {
@@ -66,7 +66,7 @@ test('a rejected attachment commit reports the reservation ID and Apple error de
       data: {
         id: 'reserved-attachment',
         attributes: {
-          uploadOperations: [{ method: 'PUT', url: 'https://example.invalid/part', offset: 0, length: 3 }]
+          uploadOperations: [{ method: 'PUT', url: 'https://api.appstoreconnect.apple.com/part', offset: 0, length: 3 }]
         }
       }
     }),

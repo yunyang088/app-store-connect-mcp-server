@@ -1,5 +1,15 @@
 import { McpError, ErrorCode } from "@modelcontextprotocol/sdk/types.js";
 
+/**
+ * An invalid or unusable tool argument. Handlers throw this instead of a plain
+ * Error so MCP clients get InvalidParams (-32602) instead of InternalError.
+ */
+export class ArgumentError extends McpError {
+  constructor(message: string) {
+    super(ErrorCode.InvalidParams, message);
+  }
+}
+
 export function validateRequired(
   params: Record<string, any>,
   requiredFields: string[],
@@ -12,10 +22,7 @@ export function validateRequired(
   );
   
   if (missingFields.length > 0) {
-    throw new McpError(
-      ErrorCode.InvalidParams,
-      `Missing required parameters: ${missingFields.join(', ')}`
-    );
+    throw new ArgumentError(`Missing required parameters: ${missingFields.join(', ')}`);
   }
 }
 
@@ -27,10 +34,7 @@ export function validateEnum<T extends string>(
   if (!value) return undefined;
   
   if (!validValues.includes(value as T)) {
-    throw new McpError(
-      ErrorCode.InvalidParams,
-      `Invalid ${fieldName}: ${value}. Valid values are: ${validValues.join(', ')}`
-    );
+    throw new ArgumentError(`Invalid ${fieldName}: ${value}. Valid values are: ${validValues.join(', ')}`);
   }
   
   return value as T;

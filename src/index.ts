@@ -72,6 +72,15 @@ const IAP_INCLUDES = [
 const schemaValidator = new AjvJsonSchemaValidator();
 const argumentValidators = new Map<string, ReturnType<AjvJsonSchemaValidator["getValidator"]>>();
 
+// Modular tools own their validator (and their tests exercise that same
+// function). Inline tools use the generic validator built from tools/list.
+// Never validate a modular tool twice with two copies of its schema.
+const modularToolNames = new Set([
+  ...subscriptionTools, ...reviewSubmissionTools, ...reviewWorkflowTools,
+  ...versionImageTools, ...customProductPageTools, ...appEventTools,
+  ...productPageOptimizationTools
+].map((tool) => tool.name));
+
 // Load environment variables
 const config: AppStoreConnectConfig = {
   keyId: process.env.APP_STORE_CONNECT_KEY_ID!,
@@ -105,7 +114,7 @@ class AppStoreConnectServer {
   constructor() {
     this.server = new Server({
       name: "appstore-connect-server",
-      version: "1.10.0"
+      version: "1.10.1"
     }, {
       capabilities: {
         tools: {}
@@ -364,7 +373,8 @@ class AppStoreConnectServer {
                 default: false
               }
             },
-            required: []
+            required: [],
+            anyOf: [{ required: ["appId"] }, { required: ["bundleId"] }]
           }
         },
         {
@@ -460,8 +470,8 @@ class AppStoreConnectServer {
                 properties: {
                   platform: {
                     type: "string",
-                    description: "Filter by platform (IOS, MAC_OS, TV_OS)",
-                    enum: ["IOS", "MAC_OS", "TV_OS"]
+                    description: "Filter by platform (IOS, MAC_OS, TV_OS, VISION_OS)",
+                    enum: ["IOS", "MAC_OS", "TV_OS", "VISION_OS"]
                   },
                   versionString: {
                     type: "string",
@@ -618,7 +628,8 @@ class AppStoreConnectServer {
                 minimum: 1,
                 maximum: 200
               }
-            }
+            },
+            anyOf: [{ required: ["appInfoId"] }, { required: ["appId"] }]
           }
         },
         {
@@ -660,7 +671,8 @@ class AppStoreConnectServer {
                 description: "Privacy policy text for this locale (optional)"
               }
             },
-            required: ["locale"]
+            required: ["locale"],
+            anyOf: [{ required: ["appInfoId"] }, { required: ["appId"] }]
           }
         },
         {
@@ -691,7 +703,8 @@ class AppStoreConnectServer {
                 description: "The new value for the field"
               }
             },
-            required: ["field", "value"]
+            required: ["field", "value"],
+            anyOf: [{ required: ["appInfoLocalizationId"] }, { required: ["appId", "locale"] }]
           }
         },
 
@@ -853,7 +866,20 @@ class AppStoreConnectServer {
               appEventLocalizationId: { type: "string", description: "Target in-app event localization" },
               appStoreVersionExperimentTreatmentLocalizationId: { type: "string", description: "Target PPO treatment localization" }
             },
-            required: ["placementType"]
+            required: ["placementType"],
+            // Two mutually exclusive groups must both be satisfied: exactly one
+            // image/video and exactly one localization target.
+            allOf: [
+              { oneOf: [{ required: ["imageId"] }, { required: ["videoId"] }] },
+              {
+                oneOf: [
+                  { required: ["appStoreVersionLocalizationId"] },
+                  { required: ["appCustomProductPageLocalizationId"] },
+                  { required: ["appEventLocalizationId"] },
+                  { required: ["appStoreVersionExperimentTreatmentLocalizationId"] }
+                ]
+              }
+            ]
           }
         },
         {
@@ -869,7 +895,13 @@ class AppStoreConnectServer {
               placementGroup: { type: "string", description: "Filter by placement group, e.g. IPHONE_DUO_PROFILE (optional)" },
               limit: { type: "number", description: "Maximum number to return (default: 100)", minimum: 1, maximum: 200 }
             },
-            required: []
+            required: [],
+            // The handler requires exactly one target (oneOf, not anyOf).
+            oneOf: [
+              { required: ["appStoreVersionLocalizationId"] },
+              { required: ["appCustomProductPageLocalizationId"] },
+              { required: ["appStoreVersionExperimentTreatmentLocalizationId"] }
+            ]
           }
         },
         {
@@ -907,7 +939,8 @@ class AppStoreConnectServer {
             properties: {
               imageId: { type: "string", description: "Asset Library image ID" },
               videoId: { type: "string", description: "Asset Library video ID" }
-            }
+            },
+            oneOf: [{ required: ["imageId"] }, { required: ["videoId"] }]
           }
         },
 
@@ -1015,7 +1048,8 @@ class AppStoreConnectServer {
               inAppPurchaseVersionId: { type: "string", description: "The ID of the in-app purchase version" },
               inAppPurchaseId: { type: "string", description: "The ID of the in-app purchase; resolves its editable version" },
               limit: { type: "number", description: "Maximum number to return (default: 100)", minimum: 1, maximum: 200 }
-            }
+            },
+            oneOf: [{ required: ["inAppPurchaseVersionId"] }, { required: ["inAppPurchaseId"] }]
           }
         },
         {
@@ -1030,7 +1064,8 @@ class AppStoreConnectServer {
               name: { type: "string", description: "Display name shown to customers" },
               description: { type: "string", description: "Description shown to customers (optional)" }
             },
-            required: ["locale", "name"]
+            required: ["locale", "name"],
+            anyOf: [{ required: ["inAppPurchaseVersionId"] }, { required: ["inAppPurchaseId"] }]
           }
         },
         {
@@ -1148,7 +1183,8 @@ class AppStoreConnectServer {
               inAppPurchaseId: { type: "string", description: "The parent in-app purchase ID; resolves its PREPARE_FOR_SUBMISSION version" },
               platform: { type: "string", enum: ["IOS", "MAC_OS", "TV_OS", "VISION_OS"], description: "App platform (default: IOS)" }
             },
-            required: ["appId"]
+            required: ["appId"],
+            anyOf: [{ required: ["inAppPurchaseVersionId"] }, { required: ["inAppPurchaseId"] }]
           }
         },
         {
@@ -1169,7 +1205,8 @@ class AppStoreConnectServer {
             properties: {
               appId: { type: "string", description: "The ID of the app (the editable app info is resolved)" },
               appInfoId: { type: "string", description: "The ID of the app info (optional, overrides appId)" }
-            }
+            },
+            anyOf: [{ required: ["appId"] }, { required: ["appInfoId"] }]
           }
         },
         {
@@ -1204,7 +1241,8 @@ class AppStoreConnectServer {
             properties: {
               appId: { type: "string", description: "The ID of the app" },
               appInfoId: { type: "string", description: "The ID of the app info (optional, overrides appId)" }
-            }
+            },
+            anyOf: [{ required: ["appId"] }, { required: ["appInfoId"] }]
           }
         },
         {
@@ -1221,7 +1259,8 @@ class AppStoreConnectServer {
               secondaryCategory: { type: ["string", "null"], description: "e.g. ENTERTAINMENT" },
               secondarySubcategoryOne: { type: ["string", "null"], description: "Secondary subcategory (games only)" },
               secondarySubcategoryTwo: { type: ["string", "null"], description: "Secondary subcategory (games only)" }
-            }
+            },
+            anyOf: [{ required: ["appId"] }, { required: ["appInfoId"] }]
           }
         },
         {
@@ -1725,17 +1764,31 @@ class AppStoreConnectServer {
         }
     ];
 
-    return baseTools.map((tool) => ({
-      ...tool,
-      inputSchema: {
-        ...tool.inputSchema,
-        additionalProperties: false
-      }
-    }));
+    return baseTools.map((tool) => {
+      const readOnly = tool.name.startsWith('list_') || tool.name.startsWith('get_');
+      // Name-based hints are deliberately conservative and match the modular
+      // tool() helper: list_/get_ are read-only; every write is flagged as
+      // destructive so clients ask before running it.
+      const annotations = (tool as { annotations?: unknown }).annotations ?? {
+        readOnlyHint: readOnly,
+        destructiveHint: !readOnly,
+        idempotentHint: readOnly,
+        openWorldHint: true
+      };
+      return {
+        ...tool,
+        inputSchema: {
+          ...tool.inputSchema,
+          additionalProperties: false
+        },
+        annotations
+      };
+    });
   }
 
   private setupHandlers(): void {
     for (const tool of this.buildToolsList()) {
+      if (modularToolNames.has(tool.name)) continue;
       argumentValidators.set(
         tool.name,
         schemaValidator.getValidator(tool.inputSchema as Parameters<typeof schemaValidator.getValidator>[0])
@@ -2074,6 +2127,9 @@ class AppStoreConnectServer {
             );
         }
       } catch (error) {
+        // Handler-side argument errors are already InvalidParams; do not
+        // degrade them into generic internal errors.
+        if (error instanceof McpError) throw error;
         if (axios.isAxiosError(error)) {
           const fallback = error.response?.data?.errors?.[0]?.detail ?? error.message;
           throw new McpError(
@@ -2095,4 +2151,8 @@ class AppStoreConnectServer {
 
 // Start the server
 const server = new AppStoreConnectServer();
-server.run().catch(console.error);
+server.run().catch((error) => {
+  console.error('Failed to start App Store Connect MCP server:', error);
+  // A stdio client must not see a clean exit when the transport failed.
+  process.exitCode = 1;
+});

@@ -22,7 +22,7 @@ function fakeClient(respond) {
         return { data: resource('buildUploads', 'upload', { state: { state: 'AWAITING_UPLOAD' } }) };
       }
       if (method === 'post' && url === '/buildUploadFiles') {
-        return { data: resource('buildUploadFiles', 'file', { uploadOperations: [{ method: 'PUT', url: 'https://example.invalid/part', offset: 0, length: body.data.attributes.fileSize }] }) };
+        return { data: resource('buildUploadFiles', 'file', { uploadOperations: [{ method: 'PUT', url: 'https://api.appstoreconnect.apple.com/part', offset: 0, length: body.data.attributes.fileSize }] }) };
       }
       if (method === 'patch') {
         return { data: resource('buildUploadFiles', 'file', { uploaded: true }) };

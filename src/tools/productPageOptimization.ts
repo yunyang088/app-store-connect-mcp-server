@@ -18,7 +18,7 @@ function tool(name: string, handler: keyof ProductPageOptimizationHandlers, desc
 }
 
 export const productPageOptimizationTools = [
-  tool('list_product_page_optimizations', 'listProductPageOptimizations', 'List PPO experiments for an app or App Store version.', { appId: text('App ID.'), appStoreVersionId: text('App Store version ID.'), limit }, [], { anyOf: [{ required: ['appId'] }, { required: ['appStoreVersionId'] }] }),
+  tool('list_product_page_optimizations', 'listProductPageOptimizations', 'List PPO experiments for an app or App Store version.', { appId: text('App ID.'), appStoreVersionId: text('App Store version ID.'), limit }, [], { oneOf: [{ required: ['appId'] }, { required: ['appStoreVersionId'] }] }),
   tool('get_product_page_optimization', 'getProductPageOptimization', 'Read a PPO experiment.', experimentId, ['experimentId']),
   tool('create_product_page_optimization', 'createProductPageOptimization', 'Create a PPO experiment for an app.', { appId: text('App ID.'), name: text('Experiment name.'), platform: { ...text('App platform.'), enum: ['IOS'] }, trafficProportion: integer('Traffic percentage.', 1, 100) }, ['appId', 'name', 'platform', 'trafficProportion']),
   tool('update_product_page_optimization', 'updateProductPageOptimization', 'Update PPO name, traffic proportion, or started state.', { ...experimentId, name: text('Experiment name.'), trafficProportion: integer('Traffic percentage.', 1, 100), started: boolean('Start or stop the experiment.') }, ['experimentId']),

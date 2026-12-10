@@ -50,11 +50,8 @@ const lock = JSON.parse(await readFile(join(root, 'package-lock.json'), 'utf8'))
 lock.version = manifest.version;
 lock.packages[''].version = manifest.version;
 await writeFile(join(server, 'package-lock.json'), `${JSON.stringify(lock, null, 2)}\n`);
-// Refresh compatible dependency fixes in the distribution copy only.
-execFileSync('npm', ['audit', 'fix', '--package-lock-only', '--omit=dev', '--ignore-scripts'], {
-  cwd: server,
-  stdio: 'inherit'
-});
+// Ship the exact lockfile that was tested; do not mutate dependency
+// versions during packaging.
 
 // Copy only explicit distribution files. Never archive the working directory.
 async function filesUnder(directory, prefix = '') {

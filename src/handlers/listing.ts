@@ -10,7 +10,7 @@ import {
   ListTerritoriesResponse,
   TerritoryAvailabilityAttributes
 } from '../types/index.js';
-import { validateRequired, validateEnum, sanitizeLimit, fetchAllPages, fetchAllTerritoryIds, resolveTerritoryIds } from '../utils/index.js';
+import { ArgumentError, validateRequired, validateEnum, sanitizeLimit, fetchAllPages, fetchAllTerritoryIds, resolveTerritoryIds } from '../utils/index.js';
 import { resolveEditableAppInfoId } from './localizations.js';
 import { ReviewSubmissionHandlers } from './reviewSubmissions.js';
 
@@ -48,7 +48,7 @@ export class ListingHandlers {
   private async resolveAppInfoId(args: { appInfoId?: string; appId?: string }): Promise<string> {
     if (args.appInfoId) return args.appInfoId;
     if (!args.appId) {
-      throw new Error('Either appInfoId or appId is required');
+      throw new ArgumentError('Either appInfoId or appId is required');
     }
     return resolveEditableAppInfoId(this.client, args.appId);
   }
@@ -83,7 +83,7 @@ export class ListingHandlers {
     const { attributes } = args;
     validateRequired(args, ['attributes']);
     if (typeof attributes !== 'object' || !Object.keys(attributes).length) {
-      throw new Error('attributes must be a non-empty object');
+      throw new ArgumentError('attributes must be a non-empty object');
     }
 
     const id = args.ageRatingDeclarationId ?? (await this.getAgeRatingDeclaration(args)).data.id;
@@ -131,7 +131,7 @@ export class ListingHandlers {
     // 只有 null 表示清空该分类；空字符串多半是调用方想表达"不改"，直接拒绝，免得误删
     const empty = CATEGORY_RELATIONSHIPS.filter((r) => args[r] === '');
     if (empty.length) {
-      throw new Error(`${empty.join(', ')}: pass a category ID, or null to clear it (empty string is not allowed)`);
+      throw new ArgumentError(`${empty.join(', ')}: pass a category ID, or null to clear it (empty string is not allowed)`);
     }
     const relationships = Object.fromEntries(
       CATEGORY_RELATIONSHIPS.filter((r) => args[r] !== undefined).map((r) => [
@@ -140,7 +140,7 @@ export class ListingHandlers {
       ])
     );
     if (!Object.keys(relationships).length) {
-      throw new Error(`At least one of ${CATEGORY_RELATIONSHIPS.join(', ')} is required`);
+      throw new ArgumentError(`At least one of ${CATEGORY_RELATIONSHIPS.join(', ')} is required`);
     }
 
     await this.client.patch(`/appInfos/${appInfoId}`, {
@@ -173,7 +173,7 @@ export class ListingHandlers {
     validateRequired(args, ['appStoreReviewDetailId']);
     const attributes = pick(args, REVIEW_DETAIL_FIELDS);
     if (!Object.keys(attributes).length) {
-      throw new Error(`At least one of ${REVIEW_DETAIL_FIELDS.join(', ')} is required`);
+      throw new ArgumentError(`At least one of ${REVIEW_DETAIL_FIELDS.join(', ')} is required`);
     }
     return this.client.patch<JsonApiSingleResponse>(`/appStoreReviewDetails/${args.appStoreReviewDetailId}`, {
       data: { type: 'appStoreReviewDetails', id: args.appStoreReviewDetailId, attributes }
@@ -197,16 +197,16 @@ export class ListingHandlers {
 
     if (earliestReleaseDate) {
       if (isNaN(new Date(earliestReleaseDate).getTime())) {
-        throw new Error('Invalid earliestReleaseDate. Use ISO 8601 format (e.g., 2026-10-31T00:00:00Z)');
+        throw new ArgumentError('Invalid earliestReleaseDate. Use ISO 8601 format (e.g., 2026-10-31T00:00:00Z)');
       }
       if (releaseType && releaseType !== 'SCHEDULED') {
-        throw new Error('earliestReleaseDate can only be set when releaseType is SCHEDULED');
+        throw new ArgumentError('earliestReleaseDate can only be set when releaseType is SCHEDULED');
       }
     }
 
     const attributes = pick(args, ['versionString', 'copyright', 'reviewType', 'releaseType', 'earliestReleaseDate', 'downloadable']);
     if (!Object.keys(attributes).length) {
-      throw new Error('At least one of versionString, copyright, reviewType, releaseType, earliestReleaseDate or downloadable is required');
+      throw new ArgumentError('At least one of versionString, copyright, reviewType, releaseType, earliestReleaseDate or downloadable is required');
     }
     return this.client.patch<JsonApiSingleResponse>(`/appStoreVersions/${appStoreVersionId}`, {
       data: { type: 'appStoreVersions', id: appStoreVersionId, attributes }
@@ -268,7 +268,7 @@ export class ListingHandlers {
       (['usesNonExemptEncryption', 'expired'] as const).filter((k) => args[k] !== undefined).map((k) => [k, args[k]])
     );
     if (!Object.keys(attributes).length) {
-      throw new Error('At least one of usesNonExemptEncryption or expired is required');
+      throw new ArgumentError('At least one of usesNonExemptEncryption or expired is required');
     }
     return this.client.patch<JsonApiSingleResponse>(`/builds/${buildId}`, {
       data: { type: 'builds', id: buildId, attributes }
@@ -360,7 +360,7 @@ export class ListingHandlers {
     const { appId, free, baseTerritory = 'USA', startDate } = args;
     validateRequired(args, ['appId']);
     if (!args.pricePointId === !free) {
-      throw new Error('Exactly one of pricePointId or free: true is required');
+      throw new ArgumentError('Exactly one of pricePointId or free: true is required');
     }
 
     let pricePointId = args.pricePointId;
@@ -447,7 +447,7 @@ export class ListingHandlers {
     const { appId, availableInNewTerritories, territoryIds, excludeTerritoryIds } = args;
     validateRequired(args, ['appId']);
     if (typeof availableInNewTerritories !== 'boolean') {
-      throw new Error('availableInNewTerritories (boolean) is required');
+      throw new ArgumentError('availableInNewTerritories (boolean) is required');
     }
 
     // 每个地区都显式给出 available，未选中的地区（如 CHN）标为 false
@@ -482,7 +482,7 @@ export class ListingHandlers {
     validateRequired(args, ['territoryAvailabilityId']);
     const attributes = pick(args, ['available', 'releaseDate', 'preOrderEnabled']);
     if (!Object.keys(attributes).length) {
-      throw new Error('At least one of available, releaseDate or preOrderEnabled is required');
+      throw new ArgumentError('At least one of available, releaseDate or preOrderEnabled is required');
     }
     return this.client.patch<JsonApiSingleResponse>(`/territoryAvailabilities/${territoryAvailabilityId}`, {
       data: { type: 'territoryAvailabilities', id: territoryAvailabilityId, attributes }

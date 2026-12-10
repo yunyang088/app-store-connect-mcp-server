@@ -11,7 +11,7 @@ import {
   type SubscriptionAttributes, type SubscriptionPlanType, type SubscriptionOfferAttributes,
   type SubscriptionOfferPrice
 } from '../types/subscriptions.js';
-import { validateRequired, validateEnum, sanitizeLimit, resolveTerritoryIds, uploadChunks, sleep, fetchAllPages, isPngOrJpeg } from '../utils/index.js';
+import { ArgumentError, validateRequired, validateEnum, sanitizeLimit, resolveTerritoryIds, uploadChunks, sleep, fetchAllPages, isPngOrJpeg } from '../utils/index.js';
 
 const ref = (type: string, id: string) => ({ data: { type, id } });
 const endpoint = (type: string, id: string) => `/${type}/${encodeURIComponent(id)}`;
@@ -20,17 +20,17 @@ const attributes = (args: object, fields: string[]) => Object.fromEntries(
 );
 
 function requireChanges(value: object): void {
-  if (!Object.keys(value).length) throw new Error('Provide at least one field to update');
+  if (!Object.keys(value).length) throw new ArgumentError('Provide at least one field to update');
 }
 
 function positiveInteger(value: number, field: string): void {
-  if (!Number.isInteger(value) || value < 1) throw new Error(`${field} must be a positive integer`);
+  if (!Number.isInteger(value) || value < 1) throw new ArgumentError(`${field} must be a positive integer`);
 }
 
 function date(value: string | null | undefined, field: string): void {
   if (value === undefined || value === null) return;
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || !Number.isFinite(Date.parse(value)) || new Date(value).toISOString().slice(0, 10) !== value) {
-    throw new Error(`${field} must be a valid YYYY-MM-DD date`);
+    throw new ArgumentError(`${field} must be a valid YYYY-MM-DD date`);
   }
 }
 
@@ -141,7 +141,7 @@ export class SubscriptionHandlers {
   private subscriptionAttributes(args: SubscriptionAttributes) {
     validateEnum(args.subscriptionPeriod, SUBSCRIPTION_PERIODS, 'subscriptionPeriod');
     if (args.groupLevel !== undefined) positiveInteger(args.groupLevel, 'groupLevel');
-    if (args.familySharable !== undefined && typeof args.familySharable !== 'boolean') throw new Error('familySharable must be a boolean');
+    if (args.familySharable !== undefined && typeof args.familySharable !== 'boolean') throw new ArgumentError('familySharable must be a boolean');
     return attributes(args, ['name', 'subscriptionPeriod', 'reviewNote', 'familySharable', 'groupLevel']);
   }
 
@@ -196,7 +196,7 @@ export class SubscriptionHandlers {
   async listSubscriptionPricePoints(args: { subscriptionId: string; territory: string; customerPrice?: string; planType?: SubscriptionPlanType }) {
     validateRequired(args, ['subscriptionId', 'territory']);
     validateEnum(args.planType, SUBSCRIPTION_PLAN_TYPES, 'planType');
-    if (args.customerPrice !== undefined && (!/^\d+(?:\.\d+)?$/.test(args.customerPrice) || !Number.isFinite(Number(args.customerPrice)))) throw new Error('customerPrice must be a non-negative decimal string');
+    if (args.customerPrice !== undefined && (!/^\d+(?:\.\d+)?$/.test(args.customerPrice) || !Number.isFinite(Number(args.customerPrice)))) throw new ArgumentError('customerPrice must be a non-negative decimal string');
     const result = await this.all(`${endpoint('subscriptions', args.subscriptionId)}/pricePoints`, {
       'filter[territory]': args.territory, include: 'territory', limit: 8000,
       ...(args.planType ? { 'filter[planType]': args.planType } : {})
@@ -208,7 +208,7 @@ export class SubscriptionHandlers {
   async listSubscriptionPriceEqualizations(args: { pricePointId: string; territory?: string; planType?: SubscriptionPlanType; upfrontPricePointId?: string }) {
     validateRequired(args, ['pricePointId']);
     validateEnum(args.planType, SUBSCRIPTION_PLAN_TYPES, 'planType');
-    if (Boolean(args.planType) !== Boolean(args.upfrontPricePointId)) throw new Error('Provide planType and upfrontPricePointId together for adjusted equalizations');
+    if (Boolean(args.planType) !== Boolean(args.upfrontPricePointId)) throw new ArgumentError('Provide planType and upfrontPricePointId together for adjusted equalizations');
     return this.all(`${endpoint('subscriptionPricePoints', args.pricePointId)}/${args.planType ? 'adjustedEqualizations' : 'equalizations'}`, {
       include: 'territory', limit: 8000,
       ...(args.territory ? { 'filter[territory]': args.territory } : {}),
@@ -235,7 +235,7 @@ export class SubscriptionHandlers {
     validateRequired(args, ['subscriptionId', 'pricePointId', 'territoryId']);
     date(args.startDate, 'startDate');
     validateEnum(args.planType, SUBSCRIPTION_PLAN_TYPES, 'planType');
-    if (args.preserveCurrentPrice !== undefined && typeof args.preserveCurrentPrice !== 'boolean') throw new Error('preserveCurrentPrice must be a boolean');
+    if (args.preserveCurrentPrice !== undefined && typeof args.preserveCurrentPrice !== 'boolean') throw new ArgumentError('preserveCurrentPrice must be a boolean');
     await this.checkPricePoint(args.pricePointId, args.territoryId);
     return this.create('subscriptionPrices', { startDate: args.startDate ?? null, ...attributes(args, ['preserveCurrentPrice', 'planType']) }, {
       subscription: ref('subscriptions', args.subscriptionId),
@@ -262,7 +262,7 @@ export class SubscriptionHandlers {
   async setSubscriptionAvailability(args: { subscriptionId: string; planType: SubscriptionPlanType; availableInNewTerritories: boolean; territoryIds?: string[]; excludeTerritoryIds?: string[] }) {
     validateRequired(args, ['subscriptionId', 'planType']);
     validateEnum(args.planType, SUBSCRIPTION_PLAN_TYPES, 'planType');
-    if (typeof args.availableInNewTerritories !== 'boolean') throw new Error('availableInNewTerritories must be a boolean');
+    if (typeof args.availableInNewTerritories !== 'boolean') throw new ArgumentError('availableInNewTerritories must be a boolean');
     const ids = [...new Set(await resolveTerritoryIds(this.client, args.territoryIds, args.excludeTerritoryIds))];
     const existing = await this.all(`${endpoint('subscriptions', args.subscriptionId)}/planAvailabilities`);
     const matches = existing.data.filter(p => p.attributes?.planType === args.planType);
@@ -294,8 +294,8 @@ export class SubscriptionHandlers {
     validateRequired(args, ['subscriptionId', 'territoryId']);
     const values = this.offerAttributes(args);
     date(args.startDate, 'startDate'); date(args.endDate, 'endDate');
-    if (args.startDate && args.endDate && args.endDate < args.startDate) throw new Error('endDate cannot be before startDate');
-    if (args.offerMode !== 'FREE_TRIAL' && !args.pricePointId) throw new Error('Paid introductory offers require pricePointId');
+    if (args.startDate && args.endDate && args.endDate < args.startDate) throw new ArgumentError('endDate cannot be before startDate');
+    if (args.offerMode !== 'FREE_TRIAL' && !args.pricePointId) throw new ArgumentError('Paid introductory offers require pricePointId');
     if (args.pricePointId) await this.checkPricePoint(args.pricePointId, args.territoryId);
     return this.create('subscriptionIntroductoryOffers', { ...values, ...attributes(args, ['startDate', 'endDate']) }, {
       subscription: ref('subscriptions', args.subscriptionId), territory: ref('territories', args.territoryId),
@@ -305,7 +305,7 @@ export class SubscriptionHandlers {
 
   async updateSubscriptionIntroductoryOffer(args: { introductoryOfferId: string; endDate: string | null }) {
     validateRequired(args, ['introductoryOfferId']);
-    if (args.endDate === undefined) throw new Error('endDate is required; use null to clear it');
+    if (args.endDate === undefined) throw new ArgumentError('endDate is required; use null to clear it');
     date(args.endDate, 'endDate');
     return this.update('subscriptionIntroductoryOffers', args.introductoryOfferId, { endDate: args.endDate });
   }
@@ -331,12 +331,12 @@ export class SubscriptionHandlers {
   }
 
   private async promotionalPrices(prices: SubscriptionOfferPrice[], offerMode: string) {
-    if (!Array.isArray(prices) || !prices.length) throw new Error('Provide at least one promotional offer territory price');
+    if (!Array.isArray(prices) || !prices.length) throw new ArgumentError('Provide at least one promotional offer territory price');
     const territories = await resolveTerritoryIds(this.client, prices.map(p => p.territoryId));
-    if (new Set(territories).size !== prices.length) throw new Error('Promotional offer territories must be unique');
+    if (new Set(territories).size !== prices.length) throw new ArgumentError('Promotional offer territories must be unique');
     // Validate all prices before writing so a bad last entry cannot leave a partial offer.
     for (const price of prices) {
-      if (offerMode !== 'FREE_TRIAL' && !price.pricePointId) throw new Error('Paid promotional offers require a pricePointId for every territory');
+      if (offerMode !== 'FREE_TRIAL' && !price.pricePointId) throw new ArgumentError('Paid promotional offers require a pricePointId for every territory');
       if (price.pricePointId) await this.checkPricePoint(price.pricePointId, price.territoryId);
     }
     const included = prices.map((price, i) => ({
@@ -377,7 +377,7 @@ export class SubscriptionHandlers {
   async uploadSubscriptionReviewScreenshot(args: { subscriptionId: string; filePath: string; replaceExisting?: boolean; waitForProcessing?: boolean }) {
     validateRequired(args, ['subscriptionId', 'filePath']);
     const buffer = await readFile(args.filePath);
-    if (!isPngOrJpeg(buffer)) throw new Error('The review screenshot must be a PNG or JPEG file');
+    if (!isPngOrJpeg(buffer)) throw new ArgumentError('The review screenshot must be a PNG or JPEG file');
     let deletedId: string | undefined;
     if (args.replaceExisting) {
       const existing = await this.getSubscriptionReviewScreenshot(args).catch(error => {
@@ -420,7 +420,7 @@ export class SubscriptionHandlers {
     validateRequired(args, ['gracePeriodId']);
     validateEnum(args.duration, ['THREE_DAYS', 'SIXTEEN_DAYS', 'TWENTY_EIGHT_DAYS'], 'duration');
     validateEnum(args.renewalType, ['ALL_RENEWALS', 'PAID_TO_PAID_ONLY'], 'renewalType');
-    for (const field of ['optIn', 'sandboxOptIn'] as const) if (args[field] !== undefined && typeof args[field] !== 'boolean') throw new Error(`${field} must be a boolean`);
+    for (const field of ['optIn', 'sandboxOptIn'] as const) if (args[field] !== undefined && typeof args[field] !== 'boolean') throw new ArgumentError(`${field} must be a boolean`);
     return this.update('subscriptionGracePeriods', args.gracePeriodId, attributes(args, ['optIn', 'sandboxOptIn', 'duration', 'renewalType']));
   }
 
@@ -430,10 +430,10 @@ export class SubscriptionHandlers {
     const includedGroup = subscription.included?.find(resource => resource.type === 'subscriptionGroups' && resource.id === groupId);
     const includedAppId = includedGroup?.relationships?.app?.data?.id;
     if (includedAppId) return includedAppId;
-    if (!groupId) throw new Error('The subscription has no subscription group relationship; pass appId explicitly');
+    if (!groupId) throw new ArgumentError('The subscription has no subscription group relationship; pass appId explicitly');
     const group = await this.client.get<JsonApiSingleResponse>(endpoint('subscriptionGroups', groupId));
     const appId = group.data.relationships?.app?.data?.id ?? group.included?.find(resource => resource.type === 'apps')?.id;
-    if (!appId) throw new Error('Unable to resolve the app for this subscription; pass appId explicitly');
+    if (!appId) throw new ArgumentError('Unable to resolve the app for this subscription; pass appId explicitly');
     return appId;
   }
 
@@ -447,7 +447,7 @@ export class SubscriptionHandlers {
   private async resolveSubscriptionGroupAppId(subscriptionGroupId: string): Promise<string> {
     const group = await this.client.get<JsonApiSingleResponse>(endpoint('subscriptionGroups', subscriptionGroupId));
     const appId = group.data.relationships?.app?.data?.id ?? group.included?.find(resource => resource.type === 'apps')?.id;
-    if (!appId) throw new Error('Unable to resolve the app for this subscription group; pass appId explicitly');
+    if (!appId) throw new ArgumentError('Unable to resolve the app for this subscription group; pass appId explicitly');
     return appId;
   }
 

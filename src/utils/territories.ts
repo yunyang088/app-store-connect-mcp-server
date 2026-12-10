@@ -1,6 +1,7 @@
 import type { AppStoreConnectClient } from '../services/index.js';
 import type { ListTerritoriesResponse } from '../types/index.js';
 import { fetchAllPages } from './pagination.js';
+import { ArgumentError } from './validation.js';
 
 export async function fetchAllTerritoryIds(client: AppStoreConnectClient): Promise<string[]> {
   const res = await fetchAllPages<ListTerritoriesResponse>(client, '/territories', { limit: 200 });
@@ -17,13 +18,13 @@ export async function resolveTerritoryIds(
   allTerritoryIds?: string[]
 ): Promise<string[]> {
   if (!territoryIds?.length && excludeTerritoryIds === undefined) {
-    throw new Error('Provide territoryIds, or excludeTerritoryIds (pass [] to select all territories)');
+    throw new ArgumentError('Provide territoryIds, or excludeTerritoryIds (pass [] to select all territories)');
   }
   const all = allTerritoryIds ?? (await fetchAllTerritoryIds(client));
   const known = new Set(all);
   const unknown = [...new Set([...(territoryIds ?? []), ...(excludeTerritoryIds ?? [])])].filter((id) => !known.has(id));
   if (unknown.length) {
-    throw new Error(`Unknown territory IDs: ${unknown.join(', ')}. Use the 3-letter IDs from list_territories, e.g. USA, CHN`);
+    throw new ArgumentError(`Unknown territory IDs: ${unknown.join(', ')}. Use the 3-letter IDs from list_territories, e.g. USA, CHN`);
   }
   const base = territoryIds?.length ? territoryIds : all;
   const excluded = new Set(excludeTerritoryIds ?? []);

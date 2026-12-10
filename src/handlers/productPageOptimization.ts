@@ -1,6 +1,6 @@
 import { AppStoreConnectClient, API_V2_BASE } from '../services/index.js';
 import type { JsonApiListResponse, JsonApiSingleResponse } from '../types/index.js';
-import { fetchAllPages, sanitizeLimit, validateRequired } from '../utils/index.js';
+import { ArgumentError, fetchAllPages, sanitizeLimit, validateRequired } from '../utils/index.js';
 
 const endpoint = (type: string, id: string) => `/${type}/${encodeURIComponent(id)}`;
 const v2Endpoint = (type: string, id?: string) => `${API_V2_BASE}/${type}${id ? `/${encodeURIComponent(id)}` : ''}`;
@@ -20,7 +20,7 @@ export class ProductPageOptimizationHandlers {
 
   async listProductPageOptimizations(args: { appId?: string; appStoreVersionId?: string; limit?: number }) {
     const targets = [args.appId, args.appStoreVersionId].filter(Boolean);
-    if (targets.length !== 1) throw new Error('Exactly one of appId or appStoreVersionId is required');
+    if (targets.length !== 1) throw new ArgumentError('Exactly one of appId or appStoreVersionId is required');
     const url = args.appId
       ? `/apps/${encodeURIComponent(args.appId)}/appStoreVersionExperimentsV2`
       : `/appStoreVersions/${encodeURIComponent(args.appStoreVersionId!)}/appStoreVersionExperimentsV2`;
@@ -35,7 +35,7 @@ export class ProductPageOptimizationHandlers {
   async createProductPageOptimization(args: { appId: string; name: string; platform: string; trafficProportion: number }) {
     validateRequired(args, ['appId', 'name', 'platform', 'trafficProportion']);
     if (!Number.isInteger(args.trafficProportion) || args.trafficProportion < 1 || args.trafficProportion > 100) {
-      throw new Error('trafficProportion must be an integer between 1 and 100');
+      throw new ArgumentError('trafficProportion must be an integer between 1 and 100');
     }
     return this.client.post<JsonApiSingleResponse>(v2Endpoint('appStoreVersionExperiments'), {
       data: {
@@ -52,9 +52,9 @@ export class ProductPageOptimizationHandlers {
       Object.entries({ name: args.name, trafficProportion: args.trafficProportion, started: args.started })
         .filter(([, value]) => value !== undefined)
     );
-    if (!Object.keys(attributes).length) throw new Error('Provide name, trafficProportion or started to update');
+    if (!Object.keys(attributes).length) throw new ArgumentError('Provide name, trafficProportion or started to update');
     if (args.trafficProportion !== undefined && (!Number.isInteger(args.trafficProportion) || args.trafficProportion < 1 || args.trafficProportion > 100)) {
-      throw new Error('trafficProportion must be an integer between 1 and 100');
+      throw new ArgumentError('trafficProportion must be an integer between 1 and 100');
     }
     return this.client.patch<JsonApiSingleResponse>(v2Endpoint('appStoreVersionExperiments', args.experimentId), {
       data: { type: 'appStoreVersionExperiments', id: args.experimentId, attributes }
@@ -99,7 +99,7 @@ export class ProductPageOptimizationHandlers {
     const attributes = Object.fromEntries(
       Object.entries({ name: args.name, appIconName: args.appIconName }).filter(([, value]) => value !== undefined)
     );
-    if (!Object.keys(attributes).length) throw new Error('Provide name or appIconName to update');
+    if (!Object.keys(attributes).length) throw new ArgumentError('Provide name or appIconName to update');
     return this.client.patch<JsonApiSingleResponse>(endpoint('appStoreVersionExperimentTreatments', args.treatmentId), {
       data: { type: 'appStoreVersionExperimentTreatments', id: args.treatmentId, attributes }
     });
