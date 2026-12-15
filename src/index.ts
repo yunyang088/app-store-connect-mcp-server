@@ -114,7 +114,7 @@ class AppStoreConnectServer {
   constructor() {
     this.server = new Server({
       name: "appstore-connect-server",
-      version: "1.10.1"
+      version: "1.10.2"
     }, {
       capabilities: {
         tools: {}

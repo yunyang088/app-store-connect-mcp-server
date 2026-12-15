@@ -47,6 +47,9 @@ export class CustomProductPageHandlers {
     const localizationId = '${new-appCustomProductPageLocalization-id}';
     const relationships: Record<string, unknown> = {
       app: ref('apps', args.appId),
+      appCustomProductPageLocalizations: {
+        data: [{ type: 'appCustomProductPageLocalizations', id: localizationId }]
+      },
       appCustomProductPageVersions: { data: [{ type: 'appCustomProductPageVersions', id: versionId }] }
     };
     if (args.appStoreVersionTemplateId) relationships.appStoreVersionTemplate = ref('appStoreVersions', args.appStoreVersionTemplateId);
@@ -77,6 +80,9 @@ export class CustomProductPageHandlers {
           attributes: {
             locale: args.locale,
             ...(args.promotionalText !== undefined && { promotionalText: args.promotionalText })
+          },
+          relationships: {
+            appCustomProductPageVersion: ref('appCustomProductPageVersions', versionId)
           }
         }
       ]

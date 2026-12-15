@@ -1,6 +1,6 @@
 {
   "name": "@yunyang088/app-store-connect-mcp-server",
-  "version": "1.10.1",
+  "version": "1.10.2",
   "description": "MCP server for the App Store Connect API: apps, versions, localizations, screenshots, creative assets, in-app purchases, auto-renewable subscriptions, pricing and availability, TestFlight, bundle IDs, devices, and users.",
   "keywords": [
     "mcp",

@@ -47,6 +47,9 @@ test('custom product page creation includes the initial version relationship and
   assert.deepEqual(request.data.relationships.appCustomProductPageVersions.data, [
     { type: 'appCustomProductPageVersions', id: '${new-appCustomProductPageVersion-id}' }
   ]);
+  assert.deepEqual(request.data.relationships.appCustomProductPageLocalizations, {
+    data: [{ type: 'appCustomProductPageLocalizations', id: '${new-appCustomProductPageLocalization-id}' }]
+  });
   assert.deepEqual(request.data.relationships.appStoreVersionTemplate, {
     data: { type: 'appStoreVersions', id: 'store-version' }
   });
@@ -64,7 +67,12 @@ test('custom product page creation includes the initial version relationship and
     {
       type: 'appCustomProductPageLocalizations',
       id: '${new-appCustomProductPageLocalization-id}',
-      attributes: { locale: 'en-US' }
+      attributes: { locale: 'en-US' },
+      relationships: {
+        appCustomProductPageVersion: {
+          data: { type: 'appCustomProductPageVersions', id: '${new-appCustomProductPageVersion-id}' }
+        }
+      }
     }
   ]);
 });
